@@ -1,0 +1,12 @@
+node_modules/
+.runtime/
+dist/
+.DS_Store
+*.log
+
+# 起動時に生成されるもの
+*.lnk
+/.codex-setup.install.lock
+
+# 利用者の設定(推奨基準をAI添削に使うか)
+rubrics/設定.json

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="__APP_NAME__の評価基準を読み、独自の基準（追加ルール）を足す画面">
+  <title>評価基準｜__APP_NAME__</title>
+  <link rel="icon" href="__APP_FAVICON__" sizes="16x16 32x32 48x48">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/rubrics.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="__APP_NAME__ ホーム">
+        __APP_BRAND__
+      </a>
+      <div class="header-actions">
+        <a class="header-link" href="/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>戻る</a>
+        <button id="color-theme" class="theme-toggle" type="button" aria-label="ダークモード" aria-pressed="false">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+          </svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="rubrics-shell">
+    <section class="rubrics-hero" aria-labelledby="rubrics-title">
+      <div>
+        <h1 id="rubrics-title">評価基準</h1>
+      </div>
+    </section>
+
+    <div id="rubrics-error" class="alert danger rubrics-page-alert" role="alert" hidden></div>
+
+    <section class="local-rules-panel" aria-labelledby="local-title">
+      <div class="local-heading">
+        <h2 id="local-title">追加ルール</h2>
+      </div>
+
+      <form id="local-form" class="local-form" novalidate>
+        <label class="sr-only" for="local-text">追加ルールの内容（1行）</label>
+        <!-- 入力欄と「追加」を同じ行に置き、1つの操作のまとまりにする(docs/画面/評価基準の画面.md) -->
+        <div class="local-input-row">
+          <textarea id="local-text" rows="1" required autocomplete="off" aria-describedby="local-text-message local-text-help" placeholder="例：薬剤は商品名ではなく一般名で記載する"></textarea>
+          <button id="local-cancel" class="button secondary" type="button" hidden>編集をやめる</button>
+          <button id="local-submit" class="button primary" type="submit"><svg id="local-submit-add-icon" class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><svg id="local-submit-save-icon" class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="local-submit-label">追加</span></button>
+        </div>
+        <!-- 追加・編集・削除の結果は左、残りの文字数は右に出す。ルールが無いときは、結果の代わりに左へ「まだありません」を出す。何も出ないときも高さを取り、一覧を動かさない -->
+        <div class="local-actions">
+          <p id="local-empty" class="local-empty" hidden>追加したルールはまだありません。</p>
+          <p id="local-text-message" class="local-message" aria-live="polite" hidden></p>
+          <small id="local-text-help" hidden>残り<span id="local-text-remaining">200</span>文字</small>
+        </div>
+      </form>
+
+      <div id="local-list" class="local-list"></div>
+    </section>
+
+    <section class="rubrics-workspace" aria-label="評価基準の閲覧">
+      <aside class="rubrics-sidebar">
+        <div class="rubrics-sidebar-inner">
+          <div class="sidebar-heading">
+            <h2>基準の一覧</h2>
+          </div>
+          <label class="rubrics-select-label" for="rubrics-select">表示するファイル</label>
+          <select id="rubrics-select" class="rubrics-select" aria-label="表示する評価基準"></select>
+          <div id="rubrics-list" class="rubrics-list" aria-label="表示するファイル"></div>
+        </div>
+      </aside>
+
+      <section class="rubric-editor-panel">
+        <div id="editor-empty" class="editor-empty">
+          <strong>評価基準を読み込んでいます…</strong>
+        </div>
+
+        <div id="editor" hidden>
+          <div class="editor-heading">
+            <div>
+              <div class="editor-title-row">
+                <h2 id="editor-title">評価基準</h2>
+                <span id="editor-ai-badge" class="editor-ai-badge" hidden>担当不明</span>
+              </div>
+            </div>
+            <!-- 担当で絞る。資料名の行の右端に置き、どの資料でも同じ位置にする(docs/画面/評価基準の画面.md)-->
+            <div id="role-filter" class="role-filter" hidden></div>
+          </div>
+          <!-- 公的資料の版。PDF の表紙と見比べて、改定に気づけるようにする(docs/画面/評価基準の画面.md) -->
+          <p id="editor-edition" class="editor-edition" hidden></p>
+
+          <!-- 推奨基準を開いているときだけ、資料名のすぐ下に AI 添削に使うかのスイッチを置く。
+               保存される設定なので、表示を変えるだけの絞り込み(資料名の行の右端)とは行と部品の形で分ける(docs/画面/評価基準の画面.md)-->
+          <div id="recommended-setting" class="recommended-setting" hidden>
+            <button id="recommended-switch" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+            <label class="recommended-label" for="recommended-switch">AI添削に使う</label>
+            <span id="recommended-state" class="recommended-state" aria-hidden="true">オン</span>
+          </div>
+
+          <div id="rubric-content" class="rubric-body" role="region" aria-label="評価基準の内容"></div>
+        </div>
+      </section>
+    </section>
+    <p class="rubrics-attribution">出典：<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/seishinhokenshiteii.html" target="_blank" rel="noopener noreferrer">厚生労働省</a><span id="sources-checked-on" hidden></span>。本文の抜粋・図の切り出しは__APP_NAME__が行い、タグと補足を付けています。</p>
+  </main>
+  <footer class="site-footer">
+    <p class="release-note">ver __APP_VERSION__</p>
+  </footer>
+
+
+  <script src="/app-name.js" defer></script>
+  <script src="/auth.js" defer></script>
+  <script src="/presence.js" defer></script>
+  <script src="/help-tip.js" defer></script>
+  <script src="/rubric-markdown.js" defer></script>
+  <script src="/rubrics.js" defer></script>
+</body>
+</html>

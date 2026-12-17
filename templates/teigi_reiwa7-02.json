@@ -1,0 +1,131 @@
+{
+  "template_id": "teigi_reiwa7-02",
+  "version": {
+    "expected": "令和7年2月版",
+    "markers": ["【表紙】", "令和７年２月版"]
+  },
+  "cover": {
+    "table_index": 0,
+    "case_number_marker": "ケースレポート",
+    "fields": {
+      "applicant_name": { "row": 0, "cell": 0, "marker": "①" },
+      "final_diagnosis": { "row": 1, "cell": 0, "marker": "②" },
+      "primary_admission_type": { "row": 1, "cell": 1, "marker": "③" },
+      "institution": { "row": 2, "cell": 0, "marker": "④" },
+      "patient": { "row": 3, "cell": 0, "marker": "⑤" },
+      "admissions": { "row": 4, "cell": 0, "marker": "⑥" },
+      "inpatient_care_period": { "row": 5, "cell": 0, "marker": "⑦－１" },
+      "inpatient_supervisor": { "rows": [6, 7], "cell": 0, "marker": "⑦－２" },
+      "inpatient_signature": { "row": 8, "cell": 0, "marker": "⑦－３" },
+      "outpatient_care_period": { "row": 9, "cell": 0, "marker": "⑧－１", "optional": true, "removable": true },
+      "outpatient_supervisor": { "rows": [10, 11], "cell": 0, "marker": "⑧－２", "optional": true, "removable": true },
+      "outpatient_signature": { "row": 12, "cell": 0, "marker": "⑧－３", "optional": true, "removable": true },
+      "transfer": { "row": 13, "cell": 0, "marker": "⑨", "removable": true },
+      "restraints": { "row": 14, "cell": 0, "marker": "⑩" }
+    }
+  },
+  "legal_sections": [
+    {
+      "id": "legal_sochi",
+      "heading": "＜措置入院＞",
+      "admission_types": ["措置入院"],
+      "table_indexes": [1],
+      "table_markers": ["措置診察が行われた契機"],
+      "required_rows": [{ "table": 1, "rows": [1] },{ "table": 1, "rows": [2], "when": "has_discharge" },{ "table": 1, "rows": [4], "from": "2024-04-01", "since": "inpatient" }],
+      "follow_ups": [
+        {"table":1,"row":2,"rows":[3],"need":"date2","what":"症状消退を判断した日付と症状消退届を提出した日付","in_admission":{"dates":"first","label":"症状消退を判断した日付"}},
+        {"table":1,"row":4,"when":["選任した"],"rows":[4],"need":"date","what":"退院後生活環境相談員を選任した日付","in_admission":{"dates":"all","label":"退院後生活環境相談員を選任した日付"},"selection":"措置入院"},
+        {"table":1,"row":5,"rows":[5],"need":"text","what":"地域援助事業者の紹介の具体的な内容"}
+      ],
+      "exclusive": [
+        {"table":1,"row":1,"options":["法第22条","法第23条","法第24条","法第25条","法第26条の通報","法第26条の２","法第26条の3","法第27条"],"what":"措置診察の契機"},
+        {"table":1,"row":5,"options":["行った","行っていない"],"what":"地域援助事業者の紹介"}
+      ]
+    },
+    {
+      "id": "legal_iryohogo",
+      "heading": "＜医療保護入院＞",
+      "admission_types": ["医療保護入院"],
+      "table_indexes": [2, 3],
+      "table_markers": ["医療保護入院の必要性の判定", "医療保護入院者又はその家族等からの求め"],
+      "named_rows": { "consent_question": { "table": 2, "row": 4, "anchor": "4-1.2014年" }, "consent_relation": { "table": 2, "row": 5, "anchor": "当該家族等の続柄" }, "notice": { "table": 2, "row": 14, "anchor": "6.医療保護入院時に、医療保護入院者に対して、必要事項" } },
+      "required_rows": [{ "table": 2, "rows": [1], "unless_row": 2 },{ "table": 2, "rows": [3,12,14] },{ "table": 2, "rows": [4], "from": "2014-04-01" },{ "table": 2, "rows": [18], "from": "2014-04-01", "since": "inpatient" },{ "table": 3, "rows": [6], "from": "2024-04-01" }],
+      "ignored_rows": [{"table":2,"rows":[7,8,9,10,11],"why":"2014年3月31日以前に入院した医療保護入院(旧法)の 4-2・4-3。症例として考えないので記載チェックで見ない(2026-10-18 利用者)"}],
+      "follow_ups": [
+        {"table":2,"row":4,"when":["家族等のいずれかから同意を得た"],"rows":[5],"need":"text_date","what":"同意を得た家族等の続柄・同意者とした経緯・同意を得た日付","in_admission":{"dates":"all","label":"家族等から同意を得た日付"}},
+        {"table":2,"row":4,"when":["市区町村長から同意を得た"],"rows":[6],"need":"text_date","what":"市区町村長から同意を得た理由と日付","in_admission":{"dates":"all","label":"市区町村長から同意を得た日付"}},
+        {"table":2,"row":12,"when":["提出した"],"rows":[13],"need":"date","what":"入院届を提出した日付"},
+        {"table":2,"row":14,"rows":[15],"need":"text","what":"告知の具体的な内容"},
+        {"table":2,"row":16,"when":["記載を行った"],"rows":[17],"need":"text","what":"診療録に記載した内容"},
+        {"table":2,"row":18,"when":["選任した"],"rows":[19],"need":"date","what":"退院後生活環境相談員を選任した日付","in_admission":{"dates":"all","label":"退院後生活環境相談員を選任した日付"},"selection":"医療保護入院"},
+        {"table":3,"row":0,"rows":[0],"need":"text","what":"地域援助事業者の紹介の具体的な内容"},
+        {"table":3,"row":1,"when":["開催しなかった"],"rows":[2],"need":"text","what":"委員会を開催しなかった理由"},
+        {"table":3,"row":1,"when":["開催した"],"rows":[3],"need":"any","what":"委員会の対象者・開催時期・検討内容及び結果など","in_admission":{"dates":"all","label":"委員会の開催時期"}},
+        {"table":3,"row":4,"when":["提出した"],"rows":[5],"need":"date","what":"退院届を提出した日付"},
+        {"table":3,"row":7,"when":["要件を確認した上で入院期間の更新を行った"],"rows":[7,8],"need":"date","what":"入院期間を更新した日付","in_admission":{"dates":"all","label":"入院期間を更新した日付"}}
+      ],
+      "exclusive": [
+        {"table":2,"row":3,"options":["立ち会った","立ち会っていない"],"what":"指定医の診察への立会い"},
+        {"table":2,"row":4,"options":["家族等のいずれかから同意を得た","市区町村長から同意を得た"],"what":"同意を得た者"},
+        {"table":2,"row":14,"options":["入院時に行った","入院時に患者本人及び同意を行った家族等に対して告知を行った","延期して"],"what":"告知の時期"},
+        {"table":3,"row":0,"options":["行った","行っていない"],"what":"地域援助事業者の紹介"},
+        {"table":3,"row":1,"options":["開催した","開催しなかった"],"what":"委員会の開催"}
+      ]
+    },
+    {
+      "id": "legal_emergency",
+      "heading": "＜緊急措置入院又は応急入院＞",
+      "admission_types": ["緊急措置入院", "応急入院"],
+      "table_indexes": [4],
+      "table_markers": ["緊急措置入院が行われた場合"],
+      "required_rows": [{ "table": 4, "rows": [1,2], "admission_type": "緊急措置入院" },{ "table": 4, "rows": [3,4], "admission_type": "応急入院" }]
+    },
+    {
+      "id": "legal_voluntary",
+      "heading": "＜任意入院＞",
+      "admission_types": ["任意入院"],
+      "table_indexes": [5],
+      "table_markers": ["任意入院時に"],
+      "required_rows": [{ "table": 5, "rows": [1,3] }],
+      "follow_ups": [
+        {"table":5,"row":1,"when":["行った"],"rows":[2],"need":"text","what":"告知の具体的な内容"}
+      ]
+    },
+    {
+      "id": "legal_restraint",
+      "heading": "＜行動制限＞",
+      "restraint_section": true,
+      "table_indexes": [6],
+      "table_markers": ["電話又は面会に関する制限"],
+      "required_rows": [],
+      "follow_ups": [
+        {"table":6,"row":1,"rows":[2],"need":"text","what":"電話・面会の制限の理由の告知の内容"},
+        {"table":6,"row":3,"rows":[4],"need":"text","what":"隔離・身体的拘束・開放処遇の制限の理由の告知の内容"},
+        {"table":6,"row":5,"rows":[6],"need":"text","what":"診療録に記載した必要事項"},
+        {"table":6,"row":9,"rows":[10],"need":"text","what":"隔離中の毎日の診察の内容"},
+        {"table":6,"row":11,"rows":[12],"need":"text","what":"身体的拘束中の頻回の診察の内容"},
+        {"table":6,"row":14,"rows":[15],"need":"date","what":"開放処遇の制限後に指定医が診察した日付","in_admission":{"dates":"all","label":"開放処遇の制限後に指定医が診察した日付"}}
+      ]
+    }
+  ],
+  "body": {
+    "start_marker": "【本文】",
+    "declared_count_marker": "文字数：",
+    "headings": [
+      { "id": "chief_complaint", "marker": "【初診時主訴】", "required": true },
+      { "id": "family_history", "marker": "【家族歴】", "required": true },
+      { "id": "life_history", "marker": "【生育・生活歴】", "required": true },
+      { "id": "past_history", "marker": "【既往歴】", "required": true },
+      { "id": "premorbid_personality", "marker": "【病前性格】", "required": false, "parenthesized": true },
+      { "id": "present_illness", "marker": "【現病歴】", "required": true },
+      { "id": "pre_admission", "marker": "＜入院前経過＞", "required": true },
+      { "id": "on_admission", "marker": "＜入院時の状況＞", "required": true, "counted": true },
+      { "id": "post_admission", "marker": "＜入院後経過＞", "required": true, "counted": true },
+      { "id": "discussion", "marker": "【考察】", "required": false, "parenthesized": true, "counted": true }
+    ]
+  },
+  "checkboxes": {
+    "checked": ["☑", "🗹", "✓", "✔", "■", "☒", "þ"],
+    "unchecked": ["☐", "□", "▢"]
+  }
+}

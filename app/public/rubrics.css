@@ -1,0 +1,269 @@
+/* ヘッダー・入口の画面と同じ最大幅にし、左右の端をそろえる(docs/画面/評価基準の画面.md。以前は1380pxでヘッダーより広かった) */
+.rubrics-shell { width: min(var(--content-width), calc(100% - 40px)); min-height: calc(100vh - 150px); margin: 0 auto; }
+.rubrics-attribution { margin: var(--space-3) var(--space-1) var(--space-4); color: var(--muted); font-size: var(--text-xs); line-height: 1.7; }
+.rubrics-attribution a { color: var(--ink); text-underline-offset: .15em; }
+/* 1280×800 のノートPCで、開いた直後に追加ルールの一覧(空のときの案内)まで見えるよう、余白を少しずつ詰めている */
+.rubrics-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-5); padding: var(--space-5) 0 var(--space-4); }
+.rubrics-hero h1 { margin: 0; font-size: var(--text-xl); line-height: 1.4; }
+.rubrics-page-alert { margin: 0 0 var(--space-4); }
+
+/* 四方を同じ余白にする。下だけ詰めると、ルールが無いときの小さい灰色の一行がカードの下端に寄り、窮屈に見えるため */
+.local-rules-panel { margin-bottom: var(--space-5); padding: var(--space-5); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.local-heading h2 { margin: 0; font-size: var(--text-lg); }
+/* 追加欄は改行のない1つの文だけ。入力欄の右に「追加」を置いて1つの操作のまとまりにし、長い文は入力欄の中で折り返して全文を見せる。
+   ボタンは1行のときの入力欄の上下中央に置き、欄が伸びても上にとどめる。
+   その下の行に、追加・修正・削除の知らせ(左)と残りの文字数(右)を出す(docs/画面/評価基準の画面.md) */
+.local-form { display: grid; gap: var(--space-1); margin: var(--space-3) 0 0; }
+.local-input-row { display: flex; align-items: flex-start; gap: var(--space-3); }
+.local-input-row .button { flex: none; margin-top: 4px; }
+.local-form textarea { display: block; flex: 1; min-width: 0; min-height: 48px; padding: 11px var(--space-3); resize: none; overflow: hidden; field-sizing: content; overflow-wrap: anywhere; color: var(--ink); background: var(--paper); border: 1px solid var(--outline); border-radius: var(--radius-md); font: inherit; font-size: var(--text-sm); }
+/* フォーカスは全体の決まりの 2px の輪郭線で示す(影はコントラスト テーマで描かれず消えるため。styles.css・DESIGN.md 8章) */
+.local-form textarea:focus-visible { border-color: var(--primary); }
+/* 入力欄のすぐ下の知らせ(エラーは赤、成功は濃い青緑。どちらも印と文字で示す) */
+.local-form textarea[aria-invalid="true"] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.local-message { margin: 0 auto 0 0; display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-xs); font-weight: 700; word-break: auto-phrase; }
+.local-message .icon { flex: none; }
+.local-message.is-error { color: var(--danger); }
+.local-message.is-done { color: var(--primary-dark); }
+/* 何も出ていないときも1行の高さを取り、知らせが出ても一覧を押し下げない */
+.local-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); min-height: 24px; }
+#local-submit { padding-inline: var(--space-4); } /* 横長に見えないよう左右16px(docs/画面/評価基準の画面.md) */
+.local-actions small { color: var(--muted); font-size: var(--text-xs); }
+/* 削除の知らせの「元に戻す」。行の高さを変えないよう、知らせの文字の高さに収める */
+.local-message .local-link { min-height: 0; padding: 0 var(--space-1); color: var(--ink); }
+/* 一覧はカードの中に箱を重ねず、行の間の細い線で分ける */
+.local-list { display: grid; margin-top: var(--space-2); }
+/* 空のときは面も枠も付けず、灰色の1行だけにする(主役の入力欄より目立たせない。点線の枠はファイルを落とす場所に見えるため使わない) */
+.local-empty { margin: 0 auto 0 0; color: var(--muted); font-size: var(--text-xs); }
+.local-list:empty { display: none; }
+.local-item .rubric-coverage { flex: none; }
+.local-item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+.local-item:first-child { border-top: 1px solid var(--line); }
+/* 修正中の行は淡い灰の面で示す */
+.local-item.editing { margin-inline: calc(-1 * var(--space-3)); padding-inline: var(--space-3); background: var(--subtle); }
+/* 「修正」「削除」は行ごとに並ぶ二番手の操作なので、指摘の「スキップ」と同じ灰色の文字のボタンにする */
+.local-link { min-height: 32px; padding: var(--space-1) var(--space-2); color: var(--muted); background: none; border: 0; border-radius: var(--radius-pill); font: inherit; font-size: var(--text-xs); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.local-link:hover:not(:disabled) { color: var(--ink); }
+.local-link:disabled { opacity: .5; cursor: not-allowed; }
+.local-item p { flex: 1; min-width: 0; margin: 0; font-size: var(--text-sm); line-height: 1.7; }
+.local-item-actions { flex: none; display: flex; gap: var(--space-1); }
+/* 推奨基準を AI 添削に使うか。保存される設定なので、画面の切替(見る場所を変える)とも絞り込み(見え方を変える)とも違う
+   スイッチにし、資料名のすぐ下に置く。たまにしか触らない設定なので面で囲まず、資料名より目立たせない。
+   文言は固定し、状態はつまみの位置・溝の塗り・「オン／オフ」で示す */
+.recommended-setting { min-height: 32px; display: flex; align-items: center; gap: var(--space-2); }
+.recommended-setting[hidden] { display: none; }
+.recommended-label { color: var(--ink); font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
+.recommended-state { color: var(--muted); font-size: var(--text-xs); }
+/* オフは枠だけの溝に灰色のつまみ、オンは補足の灰で塗った溝に白いつまみ。オンはほとんどの人が変えない既定の状態なので、
+   本文の色の塊にせず小さく灰色にして、資料名より目立たせない(青緑は次に押すボタンと終わった印だけ。DESIGN.md 第2節) */
+.recommended-setting:has(.toggle-switch:disabled) .recommended-label { cursor: not-allowed; }
+
+/* 角の丸みで切り抜くだけにし(clip)、スクロールの箱にはしない。hidden にすると中の出典の一覧が画面に留まらない */
+/* 左の一覧は一番長い名前(10字)が1行に収まる幅にし、残りを本文に回す */
+.rubrics-workspace { min-height: 680px; display: grid; grid-template-columns: 220px minmax(0, 1fr); overflow: clip; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.rubrics-sidebar { padding: var(--space-5) var(--space-4); background: var(--subtle); border-right: 1px solid var(--line); }
+/* 本文を下へ読み進めても出典を切り替えられるよう、一覧は貼り付いたヘッダーの下に留める。
+   留める高さは rubrics.js の placeSidebar が --sidebar-top に入れる(個別レポートの手順の列と同じ決め方) */
+.rubrics-sidebar-inner { position: sticky; top: var(--sidebar-top, 80px); }
+.sidebar-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-2) var(--space-3); }
+/* 一覧の見出しは小さい灰色のラベルにし、本文の色の項目と大きさと色で見分けられるようにする(右の資料名の見出しとも張り合わない) */
+.sidebar-heading h2 { margin: 0; padding-inline: var(--space-1); color: var(--muted); font-size: var(--text-xs); }
+.rubrics-select-label, .rubrics-select { display: none; }
+.rubrics-list { display: grid; gap: var(--space-1); }
+.rubric-file { width: 100%; padding: var(--space-2) var(--space-3); color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: var(--radius-md); text-align: left; }
+.rubric-file:hover { background: var(--paper); border-color: var(--line); }
+/* 選んだ出典は、灰色の一覧の中で白い面に乗せる(青緑は次に押すボタンと終わった印だけ。DESIGN.md 第2節) */
+.rubric-file.active { color: var(--ink); background: var(--paper); border-color: transparent; }
+.rubric-file strong { display: block; }
+.rubric-file strong { font-size: var(--text-sm); line-height: 1.45; }
+/* 資料の目次。選んだ出典の名前の下に字下げして並べ、左に細い縦線を通して名前の下の段だと示す。
+   読んでいる所は本文の色の太字と太い左の線で示し、太い線は細い線に重ねる(左へ 1px ずらす) */
+.rubric-parts { display: grid; margin: 0 0 var(--space-1) var(--space-4); border-left: 1px solid var(--line); }
+.rubric-part { min-height: 32px; margin-left: -1px; padding: var(--space-1) var(--space-3); color: var(--muted); background: transparent; border: 0; border-left: 2px solid transparent; border-radius: 0; font: inherit; font-size: var(--text-sm); text-align: left; }
+.rubric-part:hover { color: var(--ink); }
+.rubric-part.is-current { color: var(--ink); font-weight: 700; border-left-color: var(--ink); }
+.rubric-file-meta { margin-top: var(--space-2); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); color: var(--muted); font-size: var(--text-xs); }
+.rubric-file-meta em { padding: 0 var(--space-1); color: var(--muted); background: var(--neutral-soft); border-radius: var(--radius-sm); font-style: normal; font-weight: 700; }
+
+.rubric-editor-panel { min-width: 0; padding: var(--space-6) var(--space-6) var(--space-5); }
+.editor-empty { min-height: 610px; display: grid; place-content: center; text-align: center; color: var(--muted); }
+.editor-empty strong { display: block; color: var(--ink); }
+/* 資料名が2行に折り返したら、絞り込みは最後の行の高さに置く(1行目の右端では、題の途中に割り込んで見える) */
+.editor-heading { min-height: 40px; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
+.editor-title-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.editor-heading h2 { margin: 0; font-size: var(--text-lg); }
+.editor-heading { flex-wrap: wrap; row-gap: var(--space-2); }
+.editor-heading > :first-child { flex: 1 1 12em; min-width: 0; }
+/* 公的資料の版。資料名の下の補足なので、小さい灰色の1行にして資料名より目立たせない */
+.editor-edition { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-xs); line-height: 1.6; }
+.editor-edition[hidden] { display: none; }
+/* 担当で絞る。本文のすぐ上の右端の控えめなボタン(灰色の小さい文字)で、押すと担当の一覧が開く。
+   絞っている間は淡い面・本文の色・太字にする(docs/画面/評価基準の画面.md) */
+.role-filter { position: relative; flex: none; }
+.role-filter[hidden] { display: none; }
+.role-filter-toggle { min-height: 32px; display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-3); color: var(--muted); background: none; border: 0; border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 400; line-height: 1.4; white-space: nowrap; cursor: pointer; transition: background-color .15s, color .15s; }
+.role-filter-toggle:hover, .role-filter-toggle[aria-expanded="true"] { color: var(--ink); background: var(--subtle); }
+.role-filter-toggle.active { color: var(--ink); background: var(--subtle); font-weight: 700; }
+.role-filter-toggle .icon { width: 16px; height: 16px; }
+.role-filter-menu { position: absolute; top: calc(100% + var(--space-1)); right: 0; z-index: 5; min-width: 176px; padding: var(--space-1); display: grid; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-float); }
+.role-filter-menu[hidden] { display: none; }
+.role-filter-item { min-height: 32px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-3); color: var(--ink); background: none; border: 0; border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 400; text-align: left; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
+.role-filter-item:hover, .role-filter-item:focus-visible { background: var(--subtle); }
+.role-filter-item[aria-checked="true"] { font-weight: 700; }
+.role-filter-item .icon { width: 16px; height: 16px; }
+.rubric-body [hidden] { display: none; }
+/* 選んだ担当の項目がないときの1行(本文の頭) */
+.rubric-body .role-filter-empty { margin: var(--space-2) 0 var(--space-3); color: var(--muted); }
+.editor-ai-badge { padding: 0 var(--space-2); color: var(--muted); background: var(--neutral-soft); border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 700; line-height: 1.8; }
+.editor-dirty { flex: none; padding: var(--space-1) var(--space-2); color: var(--warning); background: var(--warning-soft); border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 700; }
+/* 収録されている評価基準の本文。原文の Markdown を見出し・箇条書き・表に整えて出し(rubric-markdown.js)、
+   行頭の rule_id は本文から外して画面に出さない(内部の名前なので。docs/画面/評価基準の画面.md)。本文の中だけをスクロールさせず、
+   ページと一緒に送る(スクロールを1段にし、窓の高さいっぱいを読む欄に使う)。
+   カードの中にもう1枚の枠を重ねないよう、枠は付けず項目の間の線で分ける */
+.rubric-body { width: 100%; margin: var(--space-3) 0 0; padding: var(--space-2) 0; color: var(--ink); background: var(--paper); border: 0; border-radius: 0; font-size: var(--text-sm); line-height: 1.7; overflow-wrap: anywhere; }
+.rubric-body > :first-child { margin-top: 0; }
+.rubric-body h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); line-height: 1.4; }
+.rubric-body h4 { margin: var(--space-5) 0 var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--line); font-size: var(--text-md); line-height: 1.4; }
+.rubric-body h5 { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-sm); line-height: 1.4; }
+.rubric-body p { margin: 0 0 var(--space-3); }
+.rubric-body code { color: var(--muted); font-family: Consolas, Menlo, monospace; font-size: var(--text-xs); }
+.rubric-list { margin: 0 0 var(--space-3); padding-left: var(--space-5); }
+.rubric-list.numbered { padding-left: 0; list-style: none; }
+.rubric-list li { margin-bottom: var(--space-2); }
+.rubric-list .rubric-list { margin: var(--space-1) 0 0; }
+.rubric-list .rubric-list li { margin-bottom: var(--space-1); }
+.rubric-grouped-item .rubric-clause + .rubric-clause { margin-top: var(--space-1); }
+.rubric-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4); }
+/* 本文は担当の札(最大3つ)と並べられるだけの幅を残し、足りなければ札を本文の下の右端へ回す(札の列は右端でそろう) */
+.rubric-item-text { flex: 1 1 16em; min-width: 0; }
+.rubric-coverage-note { color: var(--muted); font-size: var(--text-xs); margin: 0 0 var(--space-3); }
+.rubric-coverage { flex: none; max-width: 100%; margin-left: auto; font-size: var(--text-xs); color: var(--muted); }
+/* 出典の「推奨基準」の末尾の、上の欄で追加したルール(docs/画面/評価基準の画面.md) */
+.local-addendum { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--subtle); border-radius: var(--radius-md); }
+.local-addendum h4 { margin: 0; font-size: var(--text-sm); }
+.local-addendum-count { margin-left: var(--space-2); color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.local-addendum-note { margin: var(--space-1) 0 var(--space-2); color: var(--muted); font-size: var(--text-xs); }
+.local-addendum .rubric-item { padding-top: var(--space-2); border-top: 1px solid var(--line); column-gap: var(--space-3); row-gap: var(--space-1); }
+.rubric-check-badge { display: inline-block; margin: 0 var(--space-1) var(--space-1) 0; padding: 0 var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); }
+/* 担当の印はどれも同じ灰色の札にする。誰が確かめるかは札の文字で分かる(色を重ねると画面の色の数が増えるだけのため)。
+   札はアプリの担当だけに付ける(アプリが見ない項目は札を付けず、本文を薄くする) */
+.rubric-check-badge { color: var(--muted); }
+/* 札は行の右上に横に並べ、縦に積まない(項目全体の担当と読めるように。1行目の文字の下端にそろえる) */
+.rubric-coverage { white-space: nowrap; }
+.rubric-coverage .rubric-check-badge { margin: 0 var(--space-1) 0 0; line-height: 1.6; }
+.rubric-coverage .rubric-check-badge:last-of-type { margin-right: 0; }
+/* アプリが見ない項目は、本文を一段薄くして確認する項目と見分ける(子の項目の行には及ぼさない) */
+/* 補足の灰(--muted)では本文との差が小さく見分けにくいため、読める濃さの下限の灰(入力欄の枠と同じ --outline)にし、
+   文字も一回り小さくする */
+.is-not-checked > .rubric-item-text, .is-not-checked > .rubric-item > .rubric-item-text { color: var(--outline); font-size: var(--text-xs); }
+/* 札のない行も、右に札1つ(「記載チェック」)と間の分を空け、本文が窓の右端まで伸びて1行が長くなりすぎないようにする(7em は 12px の文字で札1つの幅) */
+.is-not-checked > .rubric-item-text, .is-not-checked > .rubric-item > .rubric-item-text { margin-inline-end: calc(var(--space-3) + 7em); }
+.rubric-body .rubric-scope-note, .rubric-body .rubric-source-note { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-xs); }
+/* アプリが見ない部分の補足は札の下に右揃えで置き、札と同じアプリの説明の列として読ませる。
+   札より長い文は列を広げてよいが、本文を細くしすぎないよう上限を設けて折り返す */
+.rubric-coverage:has(.rubric-scope-note) { text-align: right; }
+/* 出典の文言についてのアプリの説明は、原文の続きに見えないよう、本文の下の右に置く。
+   1文ずつ改行し、まとまりは右に寄せたまま行頭を左でそろえる(右揃えで折ると2行目の頭がずれ、続きの文に見えにくいため) */
+.rubric-body .rubric-source-note { width: fit-content; margin-inline-start: auto; text-align: left; white-space: pre-line; }
+.rubric-coverage .rubric-scope-note { max-width: 16em; margin-inline-start: auto; white-space: normal; text-align: right; line-height: 1.5; }
+.rubric-source-meta { color: var(--muted); font-size: var(--text-xs); }
+/* 大きさの違う見出しの文字と下端(ベースライン)をそろえる。アイコンだけは小さい文字の中央に置く */
+.rubric-source-link-tip { margin-inline-start: var(--space-3); vertical-align: baseline; align-items: baseline; }
+.rubric-source-link, .rubric-source-link:visited { display: inline-flex; align-items: baseline; gap: var(--space-1); color: var(--ink); font-size: var(--text-xs); font-weight: 400; white-space: nowrap; text-decoration: underline; text-underline-offset: .15em; }
+.rubric-source-link .icon { align-self: center; }
+/* 出典の本文は段落ごとの行に分ける。行頭に記号(・ ※1 ① など)がある行は、折り返した2行目以降を記号の後ろの文頭にそろえる */
+.rubric-source-line { display: block; }
+.rubric-source-line.is-hanging { display: flex; }
+.rubric-source-mark { flex: none; }
+.rubric-source-mark.has-gap { margin-right: var(--space-1); }
+.rubric-source-body { flex: 1 1 auto; min-width: 0; }
+.rubric-source-diagram > .rubric-item-text { flex-basis: 100%; }
+.rubric-source-figure-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #ffffff; }
+.rubric-source-figure-scroll img { display: block; width: 100%; height: auto; }
+.rubric-source-section { margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--line); }
+.rubric-source-section h4 { margin: 0 0 var(--space-1); padding: 0; border: 0; font-size: var(--text-sm); }
+.rubric-source-section .rubric-item { column-gap: var(--space-3); row-gap: var(--space-1); }
+/* 番号は本文の左の列に置き、1項目を1段で読ませる。列の幅は出典の一番長い番号に合わせる(rubric-markdown.js の key-w*) */
+.rubric-source-section.keyed { display: grid; grid-template-columns: var(--key-width) minmax(0, 1fr); column-gap: var(--space-3); }
+.rubric-source-section.keyed > .rubric-source-key { margin: 0; line-height: 1.7; }
+.key-w2 { --key-width: 2em; } .key-w3 { --key-width: 3em; } .key-w4 { --key-width: 4em; }
+.key-w5 { --key-width: 5em; } .key-w6 { --key-width: 6em; } .key-w7 { --key-width: 7em; }
+.rubric-source-rows { min-width: 0; display: grid; gap: var(--space-2); }
+/* 番号の前の共通の部分(「2 措置入院」など)と、様式3-1 の区分の小見出し */
+.rubric-body h3.rubric-source-group { margin: var(--space-5) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--line); font-size: var(--text-md); }
+.rubric-body h3.rubric-source-group[hidden] { display: none; }
+.rubric-body > h3.rubric-source-group:first-child, .rubric-body > h3.rubric-source-group.is-first-visible { margin-top: 0; padding-top: 0; border-top: 0; }
+.rubric-source-group + .rubric-source-section, .rubric-source-section.is-first-visible { margin-top: var(--space-2); border-top: 0; }
+/* 原文の2段目から下の見出し(「⑴ 症状性を含む器質性精神障害」「＜共通事項＞」など)は、線を引かずに一回り小さく出す */
+.rubric-body h3.rubric-source-group.is-sub { margin-top: var(--space-4); padding-top: 0; border-top: 0; font-size: var(--text-sm); }
+.rubric-body h3.rubric-source-group.is-sub.is-first-visible, .rubric-body h3.rubric-source-group + h3.rubric-source-group.is-sub { margin-top: var(--space-2); }
+/* 見出しのまとまり全体にかかる注は、直前の見出しの下の項目と離す */
+.rubric-source-section.is-group-note { margin-top: var(--space-5); }
+/* 様式3-1 は原本の順に原文を出し、その下に「確かめること」を担当の札つきで並べる(docs/画面/評価基準の画面.md)*/
+.rubric-summary-checks { margin: 0; padding-left: var(--space-3); list-style: none; }
+.rubric-summary-checks .rubric-item { column-gap: var(--space-3); row-gap: 0; margin-bottom: var(--space-1); font-size: var(--text-xs); }
+/* 関係法規欄のどの設問にも同じ確認は、ほかの項目と同じ1項目として並べる。頭の名前もアプリの言葉なので、確かめることの行と同じく1段下げた小さい文字にする */
+/* 名前と下の行は行の間隔だけで続ける(本文の段落の下余白を打ち消す) */
+.rubric-body .rubric-summary-common-label { margin: 0; padding-left: var(--space-3); font-size: var(--text-xs); }
+.rubric-summary-common .rubric-source-rows { gap: var(--space-1); }
+.rubric-nobr { white-space: nowrap; }
+/* 表紙の早見表。欄ごとに担当の札と、その欄に触れる原文への行き先を並べる */
+.rubric-form-fields { margin: var(--space-2) 0 var(--space-4); overflow-x: auto; }
+.rubric-form-fields table { width: 100%; border-collapse: collapse; font-size: var(--text-xs); }
+.rubric-form-fields th, .rubric-form-fields td { padding: var(--space-1) var(--space-2); text-align: left; vertical-align: baseline; border-top: 1px solid var(--line); }
+.rubric-form-fields[hidden], .rubric-form-fields tr[hidden], .rubric-form-field-link[hidden] { display: none; }
+.rubric-form-fields thead th { border-top: 0; color: var(--muted); font-weight: 400; }
+.rubric-form-fields .rubric-form-field-name { font-size: var(--text-sm); font-weight: 700; }
+.rubric-form-fields .rubric-form-field-name.is-not-checked { color: var(--outline); font-size: var(--text-xs); font-weight: 400; }
+.rubric-form-fields .rubric-coverage { margin-left: 0; }
+.rubric-form-field-link { display: inline-block; margin-right: var(--space-3); }
+.rubric-form-field-link, .rubric-form-field-link:visited { color: var(--ink); text-decoration: underline; text-underline-offset: .15em; white-space: nowrap; }
+.rubric-body blockquote { margin: 0 0 var(--space-3); padding-left: var(--space-3); color: var(--muted); border-left: 2px solid var(--line); border-radius: 0; }
+.rubric-body blockquote p:last-child { margin-bottom: 0; }
+.rubric-table { margin: 0 0 var(--space-3); overflow-x: auto; }
+.rubric-table table { border-collapse: collapse; }
+.rubric-table th, .rubric-table td { padding: var(--space-1) var(--space-2); text-align: left; vertical-align: top; border: 1px solid var(--line); }
+.rubric-table th { background: var(--subtle); }
+
+@media (max-width: 850px) {
+  .rubrics-hero { align-items: stretch; flex-direction: column; }
+  .rubrics-workspace { grid-template-columns: 1fr; }
+  .rubrics-sidebar { padding-bottom: var(--space-4); }
+  /* 一覧が本文の上に来る並びでは留めない */
+  .rubrics-sidebar-inner { position: static; }
+  .rubrics-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 一覧が本文の上に来て留まらない並びでは、資料の目次は読み進めると見えなくなるので出さない */
+  .rubric-parts { display: none; }
+  .editor-empty { min-height: 300px; }
+}
+
+@media (max-width: 560px) {
+  .rubrics-shell { width: min(100% - 24px, var(--content-width)); }
+  /* この画面のヘッダーは1段で、下の端も丸いボタン(内側に 4px の空き)なので、下の余白をなくして上下の空き(8px)をそろえる */
+  .header-inner { padding-bottom: 0; }
+  .rubrics-select-label { display: block; margin-bottom: var(--space-2); color: var(--muted); font-size: var(--text-xs); font-weight: 700; }
+  .rubrics-select { display: block; width: 100%; min-height: 40px; padding: var(--space-2) var(--space-6) var(--space-2) var(--space-3); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-md); font: inherit; font-size: var(--text-sm); }
+  .rubrics-select:focus-visible { border-color: var(--primary); }
+  .rubrics-list { display: none; }
+  .rubrics-sidebar { padding-bottom: 18px; }
+  .rubric-editor-panel { padding: var(--space-5) var(--space-4); }
+  .local-item { flex-wrap: wrap; }
+  /* 狭い幅で修正中(ボタン2つ)のときは、入力欄を1行に使い、ボタンを下の右に回す */
+  .local-input-row:has(#local-cancel:not([hidden])) { flex-wrap: wrap; justify-content: flex-end; }
+  .local-input-row:has(#local-cancel:not([hidden])) textarea { flex-basis: 100%; }
+  .local-input-row:has(#local-cancel:not([hidden])) .button { margin-top: 0; }
+  .rubric-item { flex-wrap: wrap; row-gap: 0; }
+  /* 札が本文の下に回る幅では、右寄せで折り返すと行の頭がそろわず読みにくいので左に寄せる */
+  .rubric-body .rubric-source-note { margin-inline-start: 0; }
+  /* 狭い幅では札を本文の下へ回すので、札のない行も右を空けない */
+  .is-not-checked > .rubric-item-text, .is-not-checked > .rubric-item > .rubric-item-text { margin-inline-end: 0; }
+  /* 狭い幅では番号を本文の上に置く */
+  .rubric-source-section.keyed { grid-template-columns: minmax(0, 1fr); }
+  .local-item-actions { margin-left: auto; }
+}
+
+/* Shared M3 roles from styles.css. */
+.local-rules-panel, .rubrics-workspace { border-color: transparent; }
+.rubrics-select { min-height: 48px; border-color: var(--outline); }
+.rubric-file { border-radius: var(--radius-lg); }
+

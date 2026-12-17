@@ -1,0 +1,959 @@
+/* 値の定義は docs/DESIGN.md が正本。ここにない値を使うときは先に docs/DESIGN.md へ追加する */
+/* 同梱フォント(SIL OFL 1.1、ライセンス文は fonts/ に同梱)。英数字だけ Inter、日本語は Windows 標準の BIZ UDPゴシック */
+@font-face { font-family: "Inter"; src: url("fonts/InterVariable.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: block; unicode-range: U+0000-00FF; }
+:root {
+  /* 文字・線・背景(色みのない灰。色は意味のある所にだけ使う) */
+  --ink: #1f1f1f;
+  --muted: #5e5e5e;
+  --line: #e3e3e3;
+  --paper: #ffffff;
+  --canvas: #f6f6f6;
+  --subtle: #efefef;
+  --subtle-active: #e2e2e2; /* 副ボタンを押している間の面。乗せたとき(--subtle)より一段濃くし、押したと分かるようにする */
+  --template-ink: #767676; /* 送信内容の確認の、表紙・本文の様式の文。白い面の上で読める限りまで淡くし、記入と見分ける */
+
+  /* 基調(青緑)。--primary は文字・枠、--primary-fill は塗り */
+  --primary: #00687a;
+  --primary-dark: #004d5b;
+  --primary-soft: #d6eef2;
+  --range-band: #bdbdbd;   /* 文字数メーターの適正範囲の帯(意味の色を持たない灰) */
+  --primary-fill: #00687a;
+  --primary-fill-hover: #004d5b;
+  --primary-fill-active: #00424e; /* 主ボタンを押している間。乗せたとき(30)と on-primary-container の 20 の間 */
+  --primary-soft-hover: #c5e1e6;  /* 留まる側のボタンのホバー。--primary-soft に --on-primary-container を8%重ねた状態 */
+  --primary-soft-active: #abced4; /* 同じく押している間(20%) */
+
+  /* 状態 */
+  --danger: #b42318;
+  --danger-soft: #fdeceb;
+  --danger-line: #f2b8b2;          /* エラーの帯の細い枠 */
+  --warning: #8a5300;
+  --warning-soft: #fdf0d5;
+  --warning-line: #efcf8f;
+  --neutral-soft: #ebebeb;
+
+  /* AI由来 */
+  --ai: #5b3ea8;
+
+  /* 文字サイズ */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+
+  /* 余白・間隔 */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px;
+
+  /* 角丸・影 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, .14);
+  --focus-ring: 0 0 0 3px rgba(0, 104, 122, .40);
+  --overlay: rgba(0, 0, 0, .4); /* ダイアログの背景 */
+
+  --content-width: 1180px;
+  --on-primary: #ffffff;
+  --on-primary-container: #004d5b;
+  --chatgpt-fill: #0d0d0d;        /* ChatGPT のログインのボタン(公式の見た目。DESIGN.md 第2節) */
+  --on-chatgpt: #ffffff;
+  --outline: #767676;
+  --surface-container: #e8e8e8;
+  --focus-color: #00687a;
+  --radius-dialog: 28px;
+  /* 切替(モード・AIの選択)の溝と、選んだ方の札 */
+  --segment-track: #e8e8e8;
+  --segment-thumb: #ffffff;
+
+  /* ロゴ専用の色(画面の部品には使わない)。ライト・ダーク共通。医局版の脳の形は板と線、
+     標準の版の丸2つは板(ライトだけ)・塗りの丸・線の丸 */
+  --logo-tile: #0a9ab3;
+  --logo-line: #ffffff;
+  --logo-plate: #000000;
+  --logo-fill: #ffffff;
+  --logo-ring: #5fd0e3;
+  /* 読み込む前の投入欄のロゴの名前の大きさ(文の大きさの5段階の外。ロゴにだけ使う) */
+  --logo-name-lg: 36px;
+}
+
+:root[data-theme="dark"] {
+  /* 基調色・状態色は Material Design 3 のダークの決まり(基調色 #00687a のトーン)に沿い、灰色は色みのない灰にする。docs/DESIGN.md 第9節 */
+  color-scheme: dark;
+  --ink: #e6e6e6;                 /* 色みのない灰(90) */
+  --muted: #b0b0b0;               /* 同(72) */
+  --line: #3b3b3b;                /* 同(25) */
+  --paper: #1f1f1f;               /* 同(12) */
+  --canvas: #121212;              /* 同(6) */
+  --subtle: #292929;              /* 同(17) */
+  --subtle-active: #383838;       /* 同(23)。副ボタンを押している間の面 */
+  --template-ink: #878787;        /* 同(56)。--paper の上で読める限りまで暗くする */
+  --primary: #74d4ec;             /* primary(80) */
+  --primary-dark: #acedfe;        /* primary(90) */
+  --primary-soft: #024e5c;        /* primary-container(30) */
+  --range-band: #5c5c5c;          /* 文字数メーターの適正範囲の帯(灰の38) */
+  --primary-fill: #74d4ec;        /* 主ボタンの塗りも primary(80) */
+  --primary-fill-hover: #6bc7de;  /* primary に on-primary を8%重ねた状態 */
+  --primary-fill-active: #5db4ca; /* primary に on-primary を20%重ねた状態(押している間) */
+  --primary-soft-hover: #105b69;  /* primary-container に on-primary-container を8%重ねた状態 */
+  --primary-soft-active: #246e7c; /* 同じく20%(押している間) */
+  --danger: #ffb4ab;              /* error(80) */
+  --danger-soft: #93000a;         /* error-container(30) */
+  --danger-line: #93000a;         /* エラーの帯の細い枠。error(30) */
+  --warning: #f9ba78;             /* 琥珀の独自色(80) */
+  --warning-soft: #472a01;        /* 同(20)。M3 の30では注意の帯が目立ちすぎたため一段暗くした */
+  --warning-line: #9d6d36;        /* 同(50) */
+  --neutral-soft: #363636;        /* 同(24) */
+  --ai: #d4bbff;                  /* 紫の独自色(80) */
+  --on-primary: #013640;          /* on-primary(20) */
+  --chatgpt-fill: #ffffff;        /* ダークでは白地に黒字(公式の見た目の白い版) */
+  --on-chatgpt: #0d0d0d;
+  --on-primary-container: #acedfe; /* on-primary-container(90) */
+  --outline: #8f8f8f;             /* 同(60) */
+  --surface-container: #303030;   /* 同(22) */
+  --segment-track: #0a0a0a;       /* 同(4)。背景にもカードにも沈んだ溝に見える */
+  --segment-thumb: #363636;       /* 同(24)。溝の上に明るく乗る */
+  --focus-color: #74d4ec;
+  --focus-ring: 0 0 0 3px rgba(116, 212, 236, .4);
+  --overlay: rgba(0, 0, 0, .65);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, .4);
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: light; scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); background: var(--canvas); font-family: "Inter", "BIZ UDPGothic", "BIZ UDPゴシック", "Yu Gothic UI", Meiryo, "Hiragino Sans", "ヒラギノ角ゴシック", sans-serif; font-size: var(--text-md); line-height: 1.7; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+/* 日本語の折り返し: 文節(単語のまとまり)単位で改行し、「AI添|削」「おすすめし|ます」のような
+   単語の途中での改行を避ける(Chromium 119以降。未対応のブラウザは従来どおり文字単位)。
+   画面のスクリプトが描く指摘・警告にも効くよう、body から継承させる。
+   入りきらない長い英数字だけは overflow-wrap で折る。 */
+body { word-break: auto-phrase; line-break: strict; }
+p, small, dt, dd, li, h1, h2, h3, h4, legend, summary, strong, label, .alert { overflow-wrap: anywhere; }
+p, small, dd, li { text-wrap: pretty; }
+h1, h2, h3, h4 { text-wrap: balance; }
+.nobr { white-space: nowrap; }
+/* 中央揃えの短い文は、最終行だけが短く残らないよう各行の長さをそろえる */
+.drop-zone small, .empty-state, .empty-findings, .local-empty { text-wrap: balance; }
+
+.site-header { background: var(--paper); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+/* ヘッダーの左右の端は、下のカードの端(.page-shell)にそろえる */
+.header-inner { width: min(var(--content-width), calc(100% - 40px)); min-height: 56px; margin: auto; padding: 0; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; }
+/* ロゴの印と名前は版ごと(lib/shared/brand.js)。色はロゴ専用 */
+.brand-mark { width: 28px; height: 28px; flex: none; }
+/* 医局版の印(脳の形。外周の一部と溝にSを紛れ込ませている)。ライト・ダーク共通 */
+.brand-mark-tile { fill: var(--logo-tile); }
+.brand-mark-line { fill: none; stroke: var(--logo-line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* 標準の版の印(丸2つ)。黒い板はダークの地に沈むので、ダークでは板なしの形を見せる */
+.logo-plate { fill: var(--logo-plate); }
+.logo-fill { fill: var(--logo-fill); }
+.logo-ring { fill: none; stroke: var(--logo-ring); }
+.logo-bare, :root[data-theme="dark"] .logo-on-plate { display: none; }
+:root[data-theme="dark"] .logo-bare { display: inline; }
+/* ロゴの高さを名前の文字の約1.4倍にし、名前は手順の見出しと同じ大きさにそろえる */
+.brand strong { display: block; font-size: var(--text-lg); line-height: 1.35; }
+/* 標準の版の名前(字形を線にした SVG)。枠は書体の上下の幅なので、文字の名前と同じ大きさ・位置に並ぶ */
+.brand-wordmark { width: 3.713em; height: 1.323em; flex: none; font-size: var(--text-lg); fill: currentColor; }
+/* 版の情報は不具合の報告などでしか見ないので、ヘッダーではなく画面の下に補足の文字で置く*/
+.site-footer { width: min(var(--content-width), calc(100% - 40px)); margin: 0 auto var(--space-5); color: var(--muted); font-size: var(--text-xs); text-align: right; }
+.site-footer p { margin: 0; }
+.header-link { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-md); text-decoration: none; font-size: var(--text-sm); font-weight: 700; }
+
+.page-shell { width: min(var(--content-width), calc(100% - 40px)); margin: 0 auto; }
+.page-intro { padding: var(--space-4) 0 0; }
+.page-intro h1 { margin: 0; font-size: var(--text-xl); line-height: 1.4; }
+.page-intro p { max-width: 48rem; margin: 0 0 var(--space-4); color: var(--muted); font-size: var(--text-sm); }
+/* 画面には出さず、読み上げでは伝える */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* 切替は、淡い溝(--segment-track)の中で選んだ方だけに白い札(--segment-thumb)が乗る形(docs/画面/構成と部品.md「切替」) */
+.mode-switch { width: fit-content; margin: 0 0 var(--space-5); padding: var(--space-1); display: flex; gap: var(--space-1); background: var(--segment-track); border: 0; border-radius: var(--radius-pill); }
+.mode-button { min-width: 144px; min-height: 32px; padding: 0 var(--space-4); line-height: 1.4; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 700; transition: background-color .15s, color .15s; }
+
+/* 左に手順の細い列(操作だけ)、右に広い作業面(読み込む前は投入欄、読み込んだ後は指摘一覧)。*/
+.workflow { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: var(--space-4); align-items: stretch; }
+/* 指摘一覧を下へ読み進めても手順の操作が見えるよう、左の列は貼り付いたヘッダーの下の帯のすぐ下(右の作業面の切れ目と同じ高さ)に留める。
+   窓が低くて列が収まらないときは、app.js が下端を画面の下に合わせる値を --rail-top に入れる。
+   列には手順のカードとそのすぐ下の取り扱いの注意が入り、一緒に留まる(注意を開いて列が窓より高くなっても、同じ計算で注意の最後まで見える) */
+.rail-column { position: sticky; top: var(--rail-top, 56px); align-self: start; }
+/* 1画面に収めるため、①〜③は1枚のカードに入れて区切り線で分ける*/
+.step-rail { padding: 0 var(--space-5); background: var(--paper); border-radius: var(--radius-lg); }
+.step-card { padding: var(--space-3) 0; display: flex; flex-direction: column; }
+.step-card + .step-card { border-top: 1px solid var(--line); }
+.work-area { min-width: 0; padding: var(--space-5); display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); transition: background-color .15s, box-shadow .15s; }
+.work-area.dragging { background: var(--primary-soft); box-shadow: var(--focus-ring); }
+/* 読み込む前は、左の列の高さまで投入欄を広げる */
+.work-area > .drop-zone { flex: 1 0 auto; margin-top: 0; }
+/* 窓が高いときは、読み込む前の投入欄を窓の下まで伸ばし、版の行を窓の下端に置く(画面の終わりが窓の途中に浮かないように)。
+   左の列は伸ばさず、読み込んだ後の「左は短く、右の作業面が長い」形とそろえる。縦一列の幅では伸ばさない */
+@media (min-width: 1041px) {
+  body:has(#single-mode:not([hidden]) #drop-zone:not([hidden])) { min-height: 100dvh; display: flex; flex-direction: column; }
+  body:has(#single-mode:not([hidden]) #drop-zone:not([hidden])) :is(.page-shell, #single-mode) { flex: 1 0 auto; display: flex; flex-direction: column; }
+  body:has(#single-mode:not([hidden]) #drop-zone:not([hidden])) .workflow { flex: 1 0 auto; }
+}
+/* 要件の確認も、判定が出る前は同じく投入欄を窓の下まで伸ばす(左右に並ぶ幅だけ) */
+@media (min-width: 1120px) {
+  body:has(#application-set-mode:not([hidden]) #set-results[hidden]) { min-height: 100dvh; display: flex; flex-direction: column; }
+  body:has(#application-set-mode:not([hidden]) #set-results[hidden]) .page-shell { flex: 1 0 auto; display: flex; flex-direction: column; }
+  body:has(#application-set-mode:not([hidden]) #set-results[hidden]) .application-set-panel { flex: 1 0 auto; }
+}
+.step-heading { display: flex; align-items: center; gap: var(--space-3); }
+.step-heading h2 { min-width: 0; margin: 0; font-size: var(--text-lg); line-height: 1.4; }
+/* 鍵・雲は見出しのすぐ右に置き、その手順の補足として読ませる。押す面(32px)の中央にアイコンがあるので、見た目の間を 12px にするよう押す面の余白の分だけ寄せる */
+.step-heading .privacy-chip, .set-title-row .privacy-chip { margin-left: -6px; }
+/* 手順の丸数字。終わった手順は ✓ に替わる(app.js の setStep1Done) */
+.step-number { width: 28px; height: 28px; flex: none; display: grid; place-items: center; color: var(--on-primary); background: var(--primary-fill); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+/* 手順の状態は番号の丸の形で示す: 白抜き=まだ使えない/本文の色の塗り=今できる/青緑の塗りにチェック印=終わった。
+   青緑は「次に押すボタン」と「終わった」印にだけ使い、今の手順の丸は本文の色にする */
+.step-card[data-state] .step-number { color: var(--on-primary); background: var(--primary-fill); transition: background-color .15s, box-shadow .15s; }
+.step-card[data-state="ready"] .step-number { color: var(--paper); background: var(--ink); }
+.step-card[data-state="future"] .step-number { color: var(--muted); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--outline); }
+.step-card[data-state="future"] .step-heading h2 { color: var(--muted); }
+.step-number svg { display: block; }
+
+.drop-zone { min-height: 136px; margin-top: var(--space-4); padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); text-align: center; background: var(--subtle); border: 1px dashed var(--muted); border-radius: var(--radius-lg); outline: none; transition: background-color .15s, border-color .15s; }
+.drop-zone.dragging { background: var(--primary-soft); border-color: var(--primary); box-shadow: var(--focus-ring); }
+/* 欄の文字は灰色の普通の太さにし、最初の操作は左の主ボタン1つだと分かるようにする。ドラッグ中だけ本文の色にする */
+.drop-zone > strong { font-size: var(--text-md); font-weight: 400; color: var(--muted); transition: color .15s; }
+.drop-zone.dragging > strong, .work-area.dragging > .drop-zone > strong { color: var(--ink); }
+/* 投入欄はどれも「ドロップするだけの欄」にし、ファイルを選ぶボタンは欄の外に置く(docs/DESIGN.md 第5節「ファイル投入欄」) */
+.drop-icon { flex: none; width: 24px; height: 24px; color: var(--muted); transition: color .15s; }
+.drop-zone.dragging .drop-icon { color: var(--primary); }
+.drop-zone > span { color: var(--muted); font-size: var(--text-xs); }
+.drop-zone small { margin-top: var(--space-1); color: var(--muted); }
+/* 読み込む前の空の作業面に、ヘッダーと同じロゴを大きく横に並べ、空白に重心を作る(印は名前の約1.4倍)。
+   フォルダーのアイコンとは 48px 離し、ロゴと案内を別のまとまりに見せる */
+.drop-brand { display: flex; align-items: center; gap: var(--space-4); margin-bottom: calc(var(--space-7) - var(--space-2)); color: var(--ink); }
+.drop-brand .brand-mark { width: 50px; height: 50px; }
+.drop-brand .brand-wordmark, .drop-brand strong { font-size: var(--logo-name-lg); }
+.drop-brand strong { line-height: 1.35; }
+/* アイコンは同梱のインラインSVG。ボタンの中は文字の左に18px、注意書き・状態表示の中は16px */
+.icon { width: 18px; height: 18px; flex: none; }
+/* 見出しの左に添えるアイコン。色は補足の灰色(注意の囲みの中は琥珀)にし、大きさは見出しの文字に合わせる */
+.with-icon { display: inline-flex; align-items: center; gap: var(--space-2); }
+.with-icon > .icon { width: 16px; height: 16px; color: var(--muted); }
+h2.with-icon > .icon { width: 20px; height: 20px; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 40px; padding: var(--space-2) var(--space-5); border-radius: var(--radius-pill); border: 1px solid transparent; font-weight: 700; font-size: var(--text-sm); transition: background-color .15s, border-color .15s; }
+/* 副ボタンは「次に押すもの」ではないので青緑を使わず、本文の色の文字に灰色の枠にする(DESIGN.md 第2節「色の使い道」) */
+.button.secondary { color: var(--ink); background: transparent; border-color: var(--outline); }
+.button.secondary:hover:not(:disabled) { background: var(--subtle); }
+.button.primary { color: var(--on-primary); background: var(--primary-fill); }
+.button.primary:hover:not(:disabled) { background: var(--primary-fill-hover); }
+.button:disabled { color: var(--muted); background: var(--neutral-soft); border-color: var(--neutral-soft); opacity: 1; }
+.button.full { width: 100%; margin-top: var(--space-3); }
+/* 文字ボタン: 済んだ手順の軽い操作(読み込んだあとの①「別のファイルを選択」)。枠も面もない青緑の文字 */
+.button.text { align-self: flex-start; justify-self: start; width: auto; min-height: 32px; margin-top: var(--space-2); padding: var(--space-1) 0; color: var(--ink); background: none; border-color: transparent; }
+.button.text:hover { text-decoration: underline; }
+.button.compact { min-height: 32px; padding: var(--space-1) var(--space-3); font-size: var(--text-xs); }
+
+.option-row { margin: var(--space-3) 0 0; display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--text-sm); cursor: pointer; }
+/* 印を付けることは次に押す操作ではないので、青緑(主ボタンの色)にせず本文の色にする(docs/DESIGN.md 第2節「色の使い道」) */
+.option-row input { width: 16px; height: 16px; margin-top: var(--space-1); accent-color: var(--ink); }
+.option-row span, .option-row small { display: block; }
+.option-row small { color: var(--muted); }
+.option-group { margin: var(--space-4) 0 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); font-size: var(--text-sm); }
+.option-group legend { padding: 0 var(--space-2); font-size: var(--text-sm); }
+.option-group .radio-row { display: inline-flex; margin: var(--space-1) var(--space-5) 0 0; }
+.option-group .radio-row input { margin-top: 1px; }
+/* 重要度の低い設定なので、補足の大きさ(12px)のラジオボタンを1行に並べる*/
+.digit-rule { margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); border: 0; color: var(--muted); font-size: var(--text-xs); }
+.digit-rule legend { float: left; margin-right: var(--space-1); padding: 0; font-weight: 700; }
+.digit-rule .radio-row { min-height: 32px; display: inline-flex; align-items: center; gap: var(--space-1); cursor: pointer; }
+.digit-rule .radio-row input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); }
+.option-group > small { display: block; margin-top: var(--space-2); color: var(--muted); font-size: var(--text-xs); }
+/* 処理中は「次に押すもの」でも「終わった」印でもないので、淡い灰の面に本文の色にする */
+.analysis-status { margin-top: var(--space-5); padding: var(--space-4); display: flex; gap: var(--space-3); align-items: center; color: var(--ink); background: var(--subtle); border-radius: var(--radius-md); }
+.analysis-status small { display: block; color: var(--muted); }
+.ai-elapsed { display: block; margin: 2px 0; color: var(--ink); font-weight: 400; font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.ai-status-text { font-weight: 700; }
+/* 目安の10分を過ぎたら、文が替わったことに気づけるよう灰色から本文の色にする(エラーではないので赤・橙にはしない) */
+.analysis-status small.ai-wait-note.is-long { color: var(--ink); }
+.analysis-status .button.compact { margin-top: var(--space-2); }
+/* 実行中は押せない「AI添削を実行」をしまい、手順②で押せるのを帯の「やめる」だけにする(押せないボタンが残ると、なぜ押せないかで目が止まる) */
+#step2-card:has(#ai-status:not([hidden])) .ai-run-row { display: none; }
+/* 手順のカードの中は、ほかの間と同じ 12px にして、上のボタンとひとまとまりに見せる(24px だと下の区切り線の側に寄って見えた) */
+.step-card > .analysis-status { margin-top: var(--space-3); }
+/* 工程名|状態 の2列。工程名の幅をそろえ、状態の位置を縦にそろえる */
+.ai-progress { display: grid; grid-template-columns: max-content auto; gap: 2px var(--space-3); margin: 0; }
+.ai-progress dt, .ai-progress dd { margin: 0; white-space: nowrap; }
+/* 待つ間に見返すのは変わる状態なので、太字は状態(「完了」「添削中…」)だけにし、変わらない回の名前は普通の太さにする */
+.ai-progress dt { font-weight: 400; }
+/* 回ごとの「完了」は途中経過なので青緑の「終わった」印にせず本文の色にする(DESIGN.md 第2節「色の使い道」) */
+.ai-progress dd.is-done { color: var(--ink); }
+.ai-progress dd.is-error { color: var(--danger); }
+.ai-progress dd.is-waiting { color: var(--muted); font-weight: 400; }
+/* 回る弧だけ青緑にする。回っている印は押すものに見えず、次に押すボタンと紛れないため。輪と帯の文字は色を付けない(DESIGN.md 第2節「色の使い道」) */
+.spinner { width: 24px; height: 24px; flex: none; border: 2px solid var(--line); border-top-color: var(--primary); border-radius: var(--radius-pill); animation: spin .8s linear infinite; }
+/* 帯が「やめる」や注記で高くなっても、回転の印は真ん中に下がらず1行目の横に置く(1行目の高さ約27pxと24pxの印の差の半分を上に空ける) */
+.analysis-status .spinner { align-self: flex-start; margin-top: 2px; }
+/* AI添削は2つの回を2行で並べるので(「結果を統合しています…」の1行のときは除く)、印は2行の間に置く(1行目の高さ約27px＋行の間2pxの境目に、24pxの印の中心を合わせる) */
+#ai-status:has(.ai-progress) .spinner { margin-top: 16px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.results { margin: 0; }
+.result-header, .findings-header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
+.result-header h3, .findings-header h3 { margin: 0; line-height: 1.3; }
+.result-header h3 { font-size: var(--text-lg); word-break: break-all; }
+.result-title { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+/* 読み取れなかった項目は、名前を欄の名前の札(.field-tags)と同じ押せない札で並べる。枠を付けるとボタンに見えるため、枠なしの淡い面にする */
+.parse-tags { margin: var(--space-2) 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.parse-tags li { padding: 0 var(--space-2); color: var(--ink); background: var(--neutral-soft); border-radius: var(--radius-sm); font-size: var(--text-xs); line-height: 1.8; }
+/* 1枚にまとめた指摘の欄の名前(docs/画面/指摘一覧.md)。意味の色を持たない灰色の札 */
+.field-tags { margin: var(--space-2) 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.field-tags li { padding: 0 var(--space-2); color: var(--ink); background: var(--neutral-soft); border-radius: var(--radius-sm); font-size: var(--text-xs); line-height: 1.8; }
+/* 結果の上の飛び先(docs/画面/指摘一覧.md)。AIの指摘への飛び先だけ紫の文字 */
+.result-header { flex-wrap: wrap; row-gap: var(--space-3); }
+.result-jumps { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.jump-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; padding: 0 var(--space-3); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-pill); font: inherit; font-size: var(--text-xs); font-weight: 700; cursor: pointer; transition: background-color 150ms; }
+.jump-link:hover { background: var(--subtle); }
+.jump-link.ai { color: var(--ai); }
+.jump-link .jump-count { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+/* 貼り付いたヘッダー(最小高さ 56px)に見出しが隠れないよう、その分を空けて止める */
+.findings-header h3[tabindex] { scroll-margin-top: calc(56px + var(--space-4)); }
+.findings-header h3[tabindex]:focus { outline: none; }
+/* データがどこへ行くかの印(①の鍵・②の雲)。アイコンだけにし、名前と説明はツールチップに出す。
+   文字も下線も付けないので、手順の列のリンク(「使用量を見る」)と見分けられる。押す面は 32px 角の円(アイコンだけのボタンは丸にする。DESIGN.md 第11節)、アイコンは中央 */
+.privacy-chip .help-tip-badge { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: var(--radius-pill); color: var(--muted); background: transparent; text-decoration: none; }
+.privacy-chip .icon { width: 20px; height: 20px; }
+/* 鍵は描画の枠の中で細く左の余白が多いので、雲と見出しからの見た目の間がそろうよう 2px 寄せる */
+.privacy-chip:not(.send-chip) .icon { position: relative; left: -2px; }
+/* 説明は1文なので、画面に収まる限り折り返さず1行で出す */
+.privacy-chip .help-tip-text { max-width: calc(100vw - 16px); }
+.alert { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); color: var(--ink); background: var(--subtle); border: 1px solid var(--line); border-radius: var(--radius-md); font-size: var(--text-sm); }
+.alert strong { display: block; margin-bottom: var(--space-1); }
+/* 短い文の入る部品は、日本語を文節の切れ目で折り返す(語の途中で改行しない。Chrome・Edge の機能) */
+.alert, .help-tip-text, .export-disclaimer, .analysis-status, .modal-lead, .phase-note, .siwc-cancel-note, .ai-disclaimer, .empty-state, .empty-findings { word-break: auto-phrase; }
+/* 注意の帯もエラーの帯と同じく面は塗らず白地にし、琥珀は印と細い枠だけにする。見出しは本文の色のままにし、赤い帯(見出しも赤)より軽い知らせと分かるようにする */
+.alert.warning { color: var(--ink); background: var(--paper); border-color: var(--warning-line); }
+/* エラーの帯は、赤を印と見出しだけにし、どうすればよいかの文は本文の色で読みやすくする。
+   面は塗らず白地にし、帯の範囲は淡い赤の細い枠で示す(赤い面は手順の流れより目立ち、選び直せば済む失敗を重く見せるため)。
+   1文だけの帯は、その文が見出しにあたるので赤の太字にする */
+.alert.danger { color: var(--ink); background: var(--paper); border-color: var(--danger-line); }
+.alert.danger > strong, .alert.danger:not(:has(> strong)) { color: var(--danger); font-weight: 700; }
+/* エラー(赤)と注意(琥珀)の帯は、色だけに頼らないよう頭に注意の三角を置く(どの帯にも出るよう、印は CSS で描く)。
+   灰色の知らせには印を付けない(印があれば注意、と読めるようにするため) */
+.alert.danger, .alert.warning { position: relative; padding-left: calc(var(--space-4) + 16px + var(--space-2)); }
+.alert.warning::before { background: var(--warning); }
+.alert.danger::before { background: var(--danger); }
+.alert.danger::before, .alert.warning::before { content: ""; position: absolute; left: var(--space-4); top: calc(var(--space-3) + 4px); width: 16px; height: 16px; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.5 20h19z'/%3E%3Cpath d='M12 10v4m0 3h.01'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.5 20h19z'/%3E%3Cpath d='M12 10v4m0 3h.01'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* 開き直しが要るときの案内(終了: app/public/presence.js、認証情報がない: app/public/auth.js)。
+   多くは正常な終わりなので赤にせず、淡い灰の面に本文の色の見出しと補足の灰色の文で出す。灰色の知らせなので印は付けない。
+   ヘッダーの中に置き、ヘッダーと一緒に貼り付く。左右の端はヘッダーの中身にそろえる。
+   上下の空きをそろえる: 上はヘッダーの操作の下端(ヘッダーの中身の下端より 4px 上)から 16px、下は本文の先頭の空き(16px)に任せて付けない */
+.app-ended { width: min(var(--content-width), calc(100% - 40px)); margin: var(--space-3) auto 0; padding: var(--space-3) var(--space-4); color: var(--muted); background: var(--subtle); border: 1px solid var(--line); border-radius: var(--radius-md); font-size: var(--text-sm); line-height: 1.6; word-break: auto-phrase; }
+.app-ended strong { display: block; color: var(--ink); }
+.app-ended span { display: block; }
+
+/* 文字数は1枚のカード: 本文の文字数(適正範囲・範囲外のときだけ札とずれ・メーター)と、メーターの下に文字数欄の記入の1行 */
+.count-cards { margin-top: var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.declared-line { margin: var(--space-2) 0 0; }
+.declared-line .range-badge { vertical-align: middle; }
+/* 実測とのずれは推奨の指摘と同じ黄の点と文字(色だけに頼らず「実測より −5字」の文字で示す) */
+.declared-difference { margin-left: var(--space-3); display: inline-flex; align-items: center; gap: var(--space-1); vertical-align: middle; color: var(--warning); font-weight: 700; }
+.declared-difference::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill); background: currentColor; }
+.declared-difference[hidden], .range-badge[hidden] { display: none; }
+.count-card { padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; background: var(--subtle); border-radius: var(--radius-md); }
+.count-card-title { min-height: 22px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); color: var(--muted); font-size: var(--text-xs); }
+.count-value { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-1); }
+.count-value strong { font-size: var(--text-md); font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.count-value span { color: var(--muted); font-size: var(--text-sm); }
+.count-value small, .count-note { color: var(--muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.count-value small { margin-left: var(--space-3); }
+.count-note.is-out { color: var(--danger); font-weight: 700; }
+.range-badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 700; line-height: 1.8; }
+.range-badge svg { width: 16px; height: 16px; flex: none; }
+/* 札は面で囲まない(押せるものに見えず、件数のまとめの書き方ともそろう)。問題のあるときだけ、判定した行の中に赤い注意の三角と赤い太字で出す */
+.count-value .range-badge { margin-left: var(--space-3); align-self: center; font-size: var(--text-xs); }
+.range-badge.ng { padding: 0; color: var(--danger); background: transparent; }
+.gauge { margin-top: var(--space-2); height: 4px; position: relative; background: var(--neutral-soft); border-radius: var(--radius-pill); }
+.gauge span { position: absolute; height: 100%; background: var(--range-band); }
+.gauge i { position: absolute; top: -3px; width: 2px; height: 10px; background: var(--ink); border-radius: var(--radius-sm); transform: translateX(-50%); transition: left .2s; }
+/* 範囲外のときは印を赤にする(3,000字を超えると右端に止まるが、赤と札の「範囲外」で分かる) */
+.gauge i.is-out { background: var(--danger); }
+
+/* 件数のまとめは見出しの右ではなく真下に左揃えで置く(狭い列でも見出しが折り返さず、総数→内訳→うちの順に読める) */
+.findings-header { margin: var(--space-6) 0 var(--space-4); flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.summary-pills { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.summary-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+/* 一覧の見出しの横の総数、まとまりの見出しの横の件数 */
+.heading-count { margin-left: var(--space-2); font-variant-numeric: tabular-nums; }
+/* 見出しの頭の部分の名前(表紙・関係法規・本文)は補足の灰の普通の太さ、「›」で区切って欄の名前だけを太字にする */
+.finding-group h4 .group-part { color: var(--muted); font-weight: 400; }
+.finding-group h4 .group-separator { margin: 0 var(--space-1); color: var(--muted); font-weight: 400; }
+/* 区切りの山形は文字と同じ 1em にし、中心を漢字の字面の中心に合わせる(測って決めた値) */
+.finding-group h4 .group-separator .icon { width: 1em; height: 1em; vertical-align: -0.175em; }
+.finding-group h4 .group-count { margin-left: var(--space-2); color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.summary-note { margin: 0; color: var(--muted); font-size: var(--text-xs); }
+.summary-row .badge, .badge { padding: 0 var(--space-2); border: 1px solid transparent; border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 700; line-height: 1.8; white-space: nowrap; }
+/* 要件の確認の件数のまとめは、指摘一覧の重要度と同じく、枠のない色の点と色の文字で示す */
+.badge.set-pass { color: var(--primary-dark); }
+.badge.set-fail { color: var(--danger); }
+.badge.set-unknown { color: var(--warning); }
+.summary-row .badge:is(.set-pass, .set-fail, .set-unknown) { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0; background: transparent; }
+.summary-row .badge:is(.set-pass, .set-fail, .set-unknown)::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill); background: currentColor; }
+/* 重要度は塗りの札にせず、色の点と色の文字で示す(ほとんどが必須の一覧で、赤い札が並んで区別の役に立たないため) */
+.severity-must { color: var(--danger); }
+.severity-should { color: var(--warning); }
+.badge:is(.severity-must, .severity-should) { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0; background: transparent; }
+.badge:is(.severity-must, .severity-should)::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill); background: currentColor; }
+/* 件数のまとめの内訳は枠で囲まない(押せる札に見えないように)。札の間を広げて区切る。0件は白抜きの点・普通の太さの灰にして、件数のある重要度を目立たせる。色だけに頼らず形と太さでも分ける */
+.summary-row:has(> .badge:is(.severity-must, .severity-should, .set-pass, .set-fail, .set-unknown)) { column-gap: var(--space-4); }
+.summary-row .badge.is-zero { color: var(--muted); font-weight: 400; }
+.summary-row .badge.is-zero::before { box-sizing: border-box; background: transparent; border: 1.5px solid currentColor; }
+.findings-list { display: grid; gap: var(--space-5); }
+/* まとまりは枠で囲まず、見出しの下の線と指摘の間の細い線で分ける(白い作業面の中に入れ物を重ねない) */
+.finding-group { border-bottom: 1px solid var(--line); }
+/* 記載チェックの最後のまとまりの下の線は引かない。すぐ下にAIの指摘の区切り線があり、線が2本並ぶため */
+.findings-list:not(#ai-findings-list) > .finding-group:last-child { border-bottom: 0; }
+.finding-group h4 { margin: 0; padding: var(--space-2) 0; border-bottom: 1px solid var(--ink); font-size: var(--text-sm); }
+/* 左の列の幅。「改善案」(12px で3字)に 12px の間を足した幅 */
+.finding { --finding-indent: var(--space-7); padding: var(--space-4) 0; }
+.finding + .finding { border-top: 1px solid var(--line); }
+.finding-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+/* 評価基準名は黒の太字、ページはバッジにせず補足の文字で並べる(app-findings.js の makeFindingMeta) */
+.finding-name { color: var(--ink); font-size: var(--text-sm); font-weight: 700; }
+.finding-meta { color: var(--muted); font-size: var(--text-xs); }
+/* 枠は太さ・線の種類まで書く(ツールチップ付きの札の `border: 0` が後ろにあり、色だけでは枠が消えるため) */
+.badge.verify { color: var(--warning); background: transparent; border: 1px solid var(--warning-line); }
+/* 根拠・詳細と「スキップ」を1行に並べる。折りたたみを開いてもボタンは右上に残る(docs/画面/指摘一覧.md) */
+.finding-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-1); }
+.finding-foot .rule-details { flex: 1; min-width: 0; margin-top: 0; padding-top: var(--space-2); }
+.finding-foot > .skip-action { flex: none; margin-left: auto; }
+/* 根拠・詳細がないときは、最後の行(改善案など)とスキップを1行に並べ、文の最後の行にそろえる。
+   文が2行以上でも、スキップが指摘の右下(読み終えた位置)に来るように。last baseline の効かないブラウザーでは1行目にそろう */
+.finding-foot.is-tail { margin-top: 0; align-items: baseline; align-items: last baseline; }
+.finding-foot.is-tail > :first-child:not(.skip-action) { flex: 1; min-width: 0; }
+/* 「スキップ」は二番手の操作なので枠のない灰色の文字にする。効き目は一覧冒頭にまとめる */
+.skip-button { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; padding: var(--space-1) var(--space-2); color: var(--muted); background: none; border: 0; border-radius: var(--radius-pill); font: inherit; font-size: var(--text-xs); cursor: pointer; }
+.skip-label { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.skip-button:hover .skip-label { color: var(--ink); }
+/* 使わない人には指摘ごとに並ぶ雑音なので、マウスを乗せた指摘・キーボードで中に入った指摘にだけ出す。
+   場所は空けたままにして行の高さを動かさない。乗せられない画面(タッチ)ではいつも出す */
+/* 押すと何が起きるかの説明。ほかの説明の印と同じ形で、ボタンに0.3秒乗せたとき(通り過ぎただけでは出さない)と、
+   キーボードで選んだときに出す。「元に戻す」のあとボタンへ戻した操作位置では出さない(:focus-visible に当たらない) */
+.skip-action { position: relative; }
+.skip-action .skip-tip { display: block; left: auto; right: 0; transform: none; white-space: nowrap; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .1s, visibility 0s .1s; }
+.skip-button:hover + .skip-tip { visibility: visible; opacity: 1; transition: opacity .1s .3s, visibility 0s .3s; }
+.skip-button:focus-visible + .skip-tip { visibility: visible; opacity: 1; transition: none; }
+@media (hover: hover) and (pointer: fine) {
+  .finding .skip-action { opacity: 0; transition: opacity .15s; }
+  .finding:hover .skip-action, .finding:focus-within .skip-action { opacity: 1; }
+}
+/* 「隠す」で操作行と入れ替わるので、操作行と同じ灰の面にする。開いた中の行は白 */
+.skipped-findings { border-radius: var(--radius-md); background: var(--subtle); font-size: var(--text-sm); overflow: hidden; }
+.skipped-findings > summary { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); color: var(--muted); cursor: pointer; font-weight: 400; list-style: none; }
+.skipped-findings > summary::-webkit-details-marker { display: none; }
+.skipped-findings > summary::before { content: ""; flex: none; width: 0; height: 0; border-block: 5px solid transparent; border-left: 7px solid var(--muted); }
+.skipped-findings[open] > summary::before { transform: rotate(90deg); }
+.skipped-findings ul { margin: 0; padding: 0; list-style: none; }
+.skipped-findings li { background: var(--paper); display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); }
+.skipped-note { color: var(--muted); font-size: var(--text-xs); font-weight: 400; }
+/* スキップした指摘の場所に残す1行(docs/画面/指摘一覧.md)。淡い灰の面に名前・「元に戻す」 */
+.skip-notice { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); color: var(--muted); background: var(--subtle); font-size: var(--text-sm); }
+.skip-notice-text { flex: 1; min-width: 0; word-break: auto-phrase; }
+.skip-notice-text strong { color: var(--ink); }
+/* スキップの「元に戻す」は、評価基準の画面の「元に戻す」と同じ本文の色の下線つきの文字にする(同じ操作を同じ形で見せる)。
+   押せる高さは小さい版のボタンと同じ 32px にし、文字の右端を行の右端にそろえる */
+.undo-link { flex: none; min-height: 32px; margin-right: calc(-1 * var(--space-1)); padding: 0 var(--space-1); color: var(--ink); background: none; border: 0; border-radius: var(--radius-pill); font: inherit; font-size: var(--text-xs); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
+.undo-link:hover { text-decoration-thickness: 2px; }
+.finding + .skip-notice, .skip-notice + .finding, .skip-notice + .skip-notice { border-top: 1px solid var(--line); }
+.findings-list > .skip-notice, .ai-results .findings-list > .skip-notice { border: 1px solid var(--line); border-radius: var(--radius-md); }
+.skipped-text { flex: 1; min-width: 0; }
+/* 指摘の文が長くても、ボタンは縮めず1行のまま右に置く(縦に折り返すと読みにくい)*/
+.finding-foot .skip-button { flex: none; white-space: nowrap; }
+.skipped-text .finding-badges { margin-bottom: var(--space-1); }
+.skipped-message { margin: 0; color: var(--muted); line-height: 1.6; }
+
+.ai-results { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--line); }
+/* AIの指摘が参考意見であることを1行で示す(記載チェックの指摘と区別し、鵜呑みを防ぐ) */
+/* 毎回同じ文なので面は塗らず、紫の縦線と「参考意見」の語だけで AI の注意だと示す(面が赤い「必須」の件数より先に目に入らないように) */
+.ai-disclaimer { margin: var(--space-3) 0; padding: 2px 0 2px var(--space-3); font-size: var(--text-xs); line-height: 1.7; color: var(--muted); border-left: 3px solid var(--ai); border-radius: 0; }
+.ai-disclaimer strong { color: var(--ai); }
+/* 保存の注意は保存のボタンの下の説明と同じ灰色の小さな文字にする。仕様の説明で、保存を止める警告ではないため */
+.export-disclaimer { margin: var(--space-2) 0 0; font-size: var(--text-xs); line-height: 1.65; color: var(--muted); text-align: center; }
+/* 保存の注意は、保存できるようになってから出す(判断する瞬間に出す。まだ使えない③で②より目立たないように) */
+#step3-card[data-state="future"] .export-disclaimer { display: none; }
+.ai-error-detail { margin-top: var(--space-2); font-size: var(--text-xs); }
+.ai-error-detail > summary { cursor: pointer; }
+.ai-error-detail pre { margin: var(--space-2) 0 0; padding: var(--space-2); max-height: 220px; overflow: auto; font-size: var(--text-xs); line-height: 1.5; white-space: pre-wrap; word-break: break-all; background: var(--subtle); border-radius: var(--radius-sm); }
+.not-assessable { margin-top: var(--space-4); padding: var(--space-3); font-size: var(--text-sm); background: var(--neutral-soft); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.not-assessable > summary { cursor: pointer; font-weight: 700; }
+.not-assessable-lead { margin: var(--space-2) 0 var(--space-2); font-size: var(--text-xs); color: var(--muted); }
+.not-assessable ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-2); }
+.not-assessable li { line-height: 1.65; }
+.rule-details { margin-top: var(--space-3); font-size: var(--text-xs); color: var(--muted); }
+/* 三角は他の折りたたみ(.privacy-details)と同じ自前のものにする */
+.rule-details > summary { display: flex; align-items: center; gap: var(--space-2); width: fit-content; cursor: pointer; font-weight: 700; list-style: none; }
+.rule-details > summary::-webkit-details-marker { display: none; }
+.rule-details > summary::before { content: ""; flex: none; width: 0; height: 0; border-block: 5px solid transparent; border-left: 7px solid var(--muted); }
+.rule-details[open] > summary::before { transform: rotate(90deg); }
+.rule-details p { margin-top: var(--space-2); padding-left: var(--space-3); line-height: 1.6; border-left: 2px solid var(--line); }
+.rule-details .basis-source { display: block; font-weight: 700; color: var(--ink); }
+.rule-details .basis-parts { margin-top: var(--space-2); padding-left: var(--space-3); line-height: 1.6; border-left: 2px solid var(--line); }
+.rule-details .basis-parts p { margin: 0; padding: 0; border: 0; }
+.rule-details .basis-parts p + p { margin-top: var(--space-2); }
+.rule-details .basis-text { display: block; }
+/* 表紙の根拠の文のうち、指摘に出てくる欄。灰色の根拠の文の中で目が止まるよう、出典の行と同じ本文の色の太字にする */
+.rule-details .basis-field { font-weight: 700; color: var(--ink); }
+.ai-meta { margin: 0; font-size: var(--text-xs); color: var(--muted); line-height: 1.6; }
+/* 「1分12秒」などを途中で割らず、項目の区切りでだけ折り返す(inline-block は1つのかたまりとして改行される)。
+   1行の幅を超える長さのときだけ、項目の中で折り返す */
+.ai-meta-item { display: inline-block; max-width: 100%; }
+.ai-meta-note { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-1); margin-top: var(--space-1); font-size: var(--text-xs); color: var(--ink); }
+/* 2文の知らせは1文ずつ改行し、2行目以降は「※」の後ろの文字にそろえる(docs/DESIGN.md 10.) */
+.ai-meta-note-line { display: block; }
+
+.modal-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: var(--space-5); background: var(--overlay); }
+.modal { display: flex; flex-direction: column; width: min(760px, 100%); max-height: 88vh; background: var(--subtle); border-radius: var(--radius-dialog); overflow: hidden; box-shadow: var(--shadow-float); }
+/* 見出しと最初の説明は 12px で続ける(見出しの下の線は見えないので、余白が重なると何もない帯に見えるため) */
+/* 見出しの下 12px とボタンの上 24px は、止まっている見出し・ボタンの側に持たせる(スクロールする中身の側に置くと、途中まで送ったときに余白ごと流れ、中身が見出しとボタンに貼り付くため)。
+   中身の上下 4px は、端の要素の選択の枠が切れないための余白。境目に線は引かない(中身の欄の枠と交わり、スクロールバーを越えて見えるため。続くことは切れた中身とスクロールバーで分かる) */
+.modal-head { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-5) var(--space-2); }
+.modal-head h3 { margin: 0; }
+.modal-compact { width: min(460px, 100%); }
+/* 知らせるだけのダイアログ: 幅は帯の太字の1行が折り返さない所まで縮める */
+.modal-notice { width: min(520px, 100%); }
+/* アイコンだけのボタンは丸(円)にする。ほかのボタンと同じ丸い端で、マウスを乗せた面や選んだ枠も同じ形に見せる(DESIGN.md 第11節) */
+.modal-close { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; color: var(--muted); background: transparent; border: none; border-radius: var(--radius-pill); cursor: pointer; }
+.modal-close:hover { background: var(--neutral-soft); }
+.modal-body { padding: var(--space-1) var(--space-5); overflow-y: auto; }
+.modal-lead { margin: 0 0 var(--space-3); font-size: var(--text-sm); text-wrap: pretty; }
+.modal-lead + .modal-lead { margin-top: calc(-1 * var(--space-1)); }
+/* 送信先の表は1つ目の説明と一組の事実なので、説明どうしと同じ間隔にする */
+.modal-lead + .modal-sizes { margin-top: calc(-1 * var(--space-1)); }
+/* 2文以上の説明は1文ずつ改行する(docs/画面/ダイアログ.md) */
+.modal-lines > span { display: block; }
+.modal-lead.modal-lines { margin-bottom: var(--space-2); }
+/* 説明が続くときは、改行した説明の後ろも説明どうしと同じ間隔にする */
+.modal-lead.modal-lines:has(+ .modal-lead) { margin-bottom: var(--space-3); }
+.modal-file { display: flex; align-items: center; gap: var(--space-1); margin: 0; font-size: var(--text-xs); color: var(--muted); overflow-wrap: anywhere; }
+.modal-file .icon { flex: none; }
+.modal-sizes { margin: 0 0 var(--space-3); display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-4); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.modal-sizes dt { color: var(--muted); font-weight: 700; }
+.modal-sizes dd { margin: 0; color: var(--ink); }
+/* 送信内容の確認で、毎回同じ知らせと一度きりの設定の説明は補足の字にし、送るたびにすることの段と注意の帯を目立たせる */
+.modal-lead.modal-lead-quiet { font-size: var(--text-xs); color: var(--muted); }
+#ai-modal-sizes dd { color: var(--muted); }
+/* ダイアログの中の注意の囲みは、説明文や送信先の表と同じ 12px の間隔で上下を空ける(docs/DESIGN.md 第5節「ダイアログ」) */
+.modal-body .alert { margin: var(--space-3) 0; }
+/* 注意のすぐ下の確認欄。上は注意の下の余白(12px)に任せ、下の送信先の表との間を12px空ける */
+.modal-body .option-row { margin: 0 0 var(--space-3); }
+/* 中身とボタンの間は、どのダイアログも中身の下の 4px とボタンの列の上の 20px を合わせた 24px だけにする。最後に見えている要素の下の余白が足されると、窓ごと・出す行ごとに間が変わるため */
+.modal-body > :not(:has(~ :not([hidden]))) { margin-bottom: 0; }
+/* チェックせずに実行を押したときの確認欄。枠は外側に描いて並びを動かさず、色だけに頼らないよう文も添える */
+.option-row.is-required { outline: 2px solid var(--danger); outline-offset: var(--space-1); border-radius: var(--radius-sm); }
+.option-row .option-error { color: var(--danger); font-weight: 700; }
+.option-row .option-error[hidden] { display: none; }
+/* エラーの文の頭にも帯と同じ注意の三角を置く(色だけに頼らず、三角があれば注意かエラーと読めるようにするため) */
+.option-row .option-error:not([hidden]) { display: flex; align-items: center; gap: var(--space-1); }
+.option-row .option-error::before { content: ""; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.5 20h19z'/%3E%3Cpath d='M12 10v4m0 3h.01'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.5 20h19z'/%3E%3Cpath d='M12 10v4m0 3h.01'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* 操作位置を移すためだけの見出し(開いたとき・実行したとき)。枠は出さない */
+.modal-head h3[tabindex]:focus, #step2-title:focus { outline: none; }
+/* AIに送る内容の確認の本文は高さを区切らずに全部並べ、スクロールはダイアログの中身の1本だけにする(本文の欄と窓の二重のスクロールで本文が狭く、どちらが動くか迷うため) */
+/* 保存される設定のスイッチ(評価基準の画面の「AI添削に使う」と送信内容の確認の「生育・生活歴を送る」)。
+   オンは補足の灰で塗った溝に白いつまみ、オフは枠だけの溝に灰の小さいつまみ(青緑は次に押すものの色なので使わない。docs/DESIGN.md 第2節) */
+.toggle-switch { position: relative; flex: none; width: 32px; height: 18px; padding: 0; background: transparent; border: 2px solid var(--muted); border-radius: var(--radius-pill); cursor: pointer; transition: background-color .15s, border-color .15s; }
+.toggle-switch::after { content: ""; position: absolute; top: 50%; left: 3px; width: 8px; height: 8px; background: var(--muted); border-radius: 50%; transform: translateY(-50%); transition: left .15s, width .15s, height .15s, background-color .15s; }
+.toggle-switch[aria-checked="true"] { background: var(--muted); }
+.toggle-switch[aria-checked="true"]::after { left: 16px; width: 10px; height: 10px; background: var(--paper); }
+.toggle-switch:disabled { cursor: not-allowed; opacity: .6; }
+.send-setting { min-height: 32px; margin: 0 0 var(--space-2); display: flex; align-items: center; gap: var(--space-2); }
+.send-setting-label { color: var(--ink); font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
+.send-setting-state { color: var(--muted); font-size: var(--text-xs); }
+.send-setting:has(.toggle-switch:disabled) .send-setting-label { cursor: not-allowed; }
+#ai-modal-life-error { margin: 0 0 var(--space-3); }
+.modal-text { margin: 0; padding: var(--space-3); font-size: var(--text-sm); line-height: 1.7; white-space: pre-wrap; word-break: break-word; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-md); font-family: inherit; }
+/* 送信内容の確認の関係法規欄: 記入は折り返した行も字下げの位置にそろえ、設問の頭は目印として小さく淡く、入院形態の見出しは太字 */
+.modal-text-part + .modal-text-part { margin-top: 1.7em; }
+.modal-legal-heading { margin-top: var(--space-3); font-weight: 700; }
+.modal-legal-question { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--muted); }
+.modal-legal-entry { padding-left: 1em; }
+.modal-legal-none { margin-top: var(--space-3); }
+/* 表紙・本文の様式の文(欄の名前・注・証明文など)は淡くし、記入を目立たせる。欄の面は白にして淡い灰との差を広げる */
+.modal-text-template { color: var(--template-ink); }
+.modal-text-note { margin: 0 0 var(--space-2); font-size: var(--text-xs); color: var(--muted); }
+.modal-text-note[hidden] { display: none; }
+/* 送る中身の箱: 上端に設定と断り書き、細い線の下に送る文。上の注意の帯との間は広めに空け、確かめることと送る中身を分ける */
+.modal-send-box { margin-top: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+.modal-send-head { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); }
+.modal-send-head .send-setting { margin: 0; }
+.modal-send-head .modal-text-note { margin: 0 0 var(--space-1); }
+.modal-body .modal-send-head #ai-modal-life-error { margin: var(--space-1) 0 var(--space-2); }
+.modal-send-box .modal-text { border: 0; border-radius: 0; }
+/* 欄の外枠が角丸に合わせて外にはみ出す物を切るので、選んだときの枠は内側に描く(外に描くと3辺が切れて見えない) */
+.modal-send-box .modal-text:focus-visible { outline-offset: -2px; }
+.modal-foot { display: flex; justify-content: flex-end; gap: var(--space-3); padding: calc(var(--space-5) - var(--space-1)) var(--space-5) var(--space-3); }
+@media (max-width: 620px) { .modal-foot { flex-direction: column-reverse; } .modal-foot .button { width: 100%; } }
+.finding p { margin: 0; }
+/* 指摘は2列に組む。左の列は手がかり(重要度・「改善案」・根拠・詳細の開閉)、右の列は読む中身(本文・引用・改善案・根拠)。
+   中身の書き出しを1本にそろえ、改善案が折り返しても2行目が「改善案」の下にもぐらないようにする */
+.finding .finding-message { margin-left: var(--finding-indent); font-size: var(--text-md); }
+.finding .finding-quotes, .finding .field-tags { margin-left: var(--finding-indent); }
+/* 重要度は左の列に収め、評価基準名を中身の書き出しにそろえる(札と名前の間の分を引いた幅) */
+.finding .finding-badges > .badge:first-child { min-width: calc(var(--finding-indent) - var(--space-2)); }
+/* 「改善案」は字下げの外へぶら下げる。grid で組むと段落の下端の線が1行目になり、スキップが最後の行にそろわないため */
+.finding .suggestion { margin-top: var(--space-2); padding-left: var(--finding-indent); font-size: var(--text-md); }
+.finding .suggestion strong { display: inline-block; width: var(--finding-indent); margin-left: calc(-1 * var(--finding-indent)); color: var(--ink); font-size: var(--text-xs); }
+/* 開いた根拠も中身の列にそろえる。灰の線は2列の間に置き、根拠の文字の頭を本文の頭に合わせる */
+.finding .rule-details > p, .finding .rule-details > .basis-parts { margin: var(--space-2) 0 0 calc(var(--finding-indent) - var(--space-3) - 2px); }
+/* 指摘がないときは、面を塗らず青緑の印と文字だけにする(適正範囲の札・エラーの帯と同じく、大きな面に色を使わない)。
+   失敗した回があるときは印を付けず灰色の文にし、「問題なし」と読ませない */
+.empty-findings { padding: var(--space-3); display: flex; align-items: center; justify-content: center; gap: var(--space-2); color: var(--primary-dark); text-align: center; font-weight: 700; }
+.empty-findings.incomplete { color: var(--muted); font-weight: 400; }
+.empty-findings svg { flex: none; }
+
+.step-card > .button.full { margin-top: var(--space-3); }
+/* ②はAIの選択と実行ボタンを横1行に並べる */
+.ai-run-row { margin-top: var(--space-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.ai-provider-name { font-size: var(--text-md); font-weight: 700; white-space: nowrap; }
+/* ChatGPT のプランのログインの状態(app-siwc.js。docs/画面/構成と部品.md「手順カード」) */
+.siwc-panel { margin-top: var(--space-3); }
+/* ログインのボタンはいつも欄の先頭に出る(状態の行はログインの前は隠す)。欄の上の余白と重ねず、①③と同じく見出しの下 12px にする */
+.siwc-panel > .button.chatgpt.full { margin-top: 0; }
+.siwc-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.siwc-state .spinner { width: 16px; height: 16px; }
+.siwc-state-text { margin-right: auto; }
+/* リンクは本文の色に下線。めったに使わないログアウトは補足の灰色に下げ、少し離す */
+.siwc-link { padding: 0; color: var(--ink); background: none; border: none; font: inherit; font-size: var(--text-xs); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.siwc-link:hover { text-decoration-thickness: 2px; }
+.siwc-link.is-quiet { margin-left: var(--space-2); color: var(--muted); }
+/* 手順の行に単独で置くリンクは補助の操作なので、普通の太さの補足の灰色にして「AI添削を実行」と張り合わせない(下線で押せると分かる)。
+   使用量が要るのはたいてい利用枠切れのときで、そのときはエラーのお知らせの中に本文の色の太字で出す */
+.siwc-state .siwc-link { color: var(--muted); font-weight: 400; }
+/* 「やめる」はすぐ上の注記が説明する操作なので、注記に近づけてひとまとまりに見せる(AI添削の処理中の帯の「やめる」と同じ 8px) */
+.siwc-panel .button.compact { margin-top: var(--space-2); }
+.siwc-cancel-note { display: block; margin-top: var(--space-2); color: var(--muted); font-size: var(--text-xs); }
+/* ログインの前に取り扱いの注意を示す(SIWC の利用規約 2.3。1文ずつ改行) */
+.phase-note .note-line { display: block; }
+.siwc-note-link { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.siwc-note-link:hover { text-decoration-thickness: 2px; }
+.button.chatgpt { color: var(--on-chatgpt); background: var(--chatgpt-fill); border-color: var(--chatgpt-fill); }
+.button.chatgpt:hover:not(:disabled) { opacity: .88; }
+/* ファイルを読み込む前(②がまだ次の手順でない)は、公式のもう一方の版(細い枠)にする。列の塗りのボタンを①の「ファイルを選択」1つにするため */
+#step2-card[data-state="future"] .button.chatgpt { color: var(--chatgpt-fill); background: var(--paper); border-color: var(--outline); }
+#step2-card[data-state="future"] .button.chatgpt:hover:not(:disabled) { opacity: 1; border-color: var(--chatgpt-fill); }
+.alert .alert-link { display: inline-block; margin-top: var(--space-2); }
+/* 手順②の AI 添削のエラーは列の幅が狭く行が重なりやすいので、行の高さとリンクの上を詰める(docs/画面/構成と部品.md)*/
+#ai-error { line-height: 1.5; }
+/* お知らせの中の1行ずつの文と、その下のボタン(一部の添削のみ完了のお知らせ。app-ai.js の renderAiPassNotice) */
+.alert .alert-line { display: block; }
+/* 送信前の確認で、伏せ字になっていないかもしれない表現を札で並べる */
+.term-chips { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: var(--space-1) 0 var(--space-2); }
+/* 確かめる表現は押せない札(読み取れなかった項目の札と同じ枠なしの淡い面)にし、探す対象なので太字で目立たせる。白い面と枠はボタンに見えるため使わない */
+.term-chip { padding: 0 var(--space-2); font-weight: 700; color: var(--ink); background: var(--neutral-soft); border-radius: var(--radius-sm); }
+/* 伏せ字の注意の帯の中の確認欄: 札と同意を細い線で分け、帯の外の余白は使わない */
+#ai-modal-unsafe .option-row,
+#ai-modal-age .option-row { margin: var(--space-2) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--warning-line); }
+/* 赤い枠が出ている間は区切り線を消す(枠のすぐ内側に線が並び、上だけ線が2重に見えるため) */
+#ai-modal-unsafe .option-row.is-required,
+#ai-modal-age .option-row.is-required { border-top-color: transparent; }
+/* 確認欄で終わる帯は、下の余白を左右と同じにする(赤い枠が帯の下の枠に近づいて2本並んで見えないよう。いつも同じにして並びを動かさない) */
+#ai-modal-unsafe,
+#ai-modal-age { padding-bottom: var(--space-4); }
+.alert .alert-actions { margin-top: var(--space-2); }
+#ai-error strong { margin-bottom: 0; }
+#ai-error .alert-link { margin-top: var(--space-1); }
+/* 大きさは①③の主ボタンと同じにする(②だけ大きいと、特別な操作に見えるため) */
+.ai-run-row .button { flex: 1; white-space: nowrap; }
+/* ボタン直下の補足(1〜2行)。中央揃えでも行の長さがそろうよう balance で折り返す */
+.phase-note { display: block; margin-top: var(--space-2); color: var(--muted); text-align: center; font-size: var(--text-xs); text-wrap: balance; white-space: pre-line; }
+.phase-note:empty { display: none; }
+/* 保存が終わらなかったときは、灰色の結果の文と見分けられるよう三角の印を付ける(色だけで伝えない)。
+   赤いお知らせ(.alert.danger)と同じく、赤の太字は何が起きたかの1文目だけにし、次にすることは本文の色にする。
+   1文目は要素(.export-note-title)に分けて色を付ける(画面の1行目だけを赤くすると、1文目が折り返したとき途中で色が切れるため) */
+#export-note.is-error { color: var(--ink); }
+#export-note .export-note-title { color: var(--danger); font-weight: 700; }
+#export-note.is-error::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; background: var(--danger); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.5 20h19z'/%3E%3Cpath d='M12 10v4m0 3h.01'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.5 20h19z'/%3E%3Cpath d='M12 10v4m0 3h.01'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* 補足の説明(「i」の印や文字の印に合わせる・選ぶ・押すと出る。Esc で閉じる) */
+.help-tip { position: relative; display: inline-flex; align-items: center; margin-left: var(--space-1); vertical-align: middle; }
+.help-tip-badge { font: inherit; font-size: var(--text-xs); font-weight: 700; border: 0; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+.help-tip-text { position: absolute; z-index: 20; bottom: calc(100% + var(--space-2)); left: 50%; width: max-content; max-width: min(280px, 80vw); padding: var(--space-2) var(--space-3); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-float); font-size: var(--text-xs); font-weight: 400; line-height: 1.6; text-align: left; white-space: normal; display: none; transform: translateX(calc(-50% + var(--tip-shift, 0px))); }
+.help-tip:is(:hover, :focus-within):not(.is-dismissed) .help-tip-text { display: block; }
+.help-tip.tip-below .help-tip-text { top: calc(100% + var(--space-2)); bottom: auto; }
+/* ヘッダーに重ねて上に出す印(「PC内で完結」。help-tip.js)。手順の列は貼り付く(sticky)ので重なりの層を作り、そのままではヘッダー(z-index 10)の下になる。
+   印に合わせている間だけ列をヘッダーより手前にする*/
+:is(.rail-column, .set-rail):has(.tip-over-header:is(:hover, :focus-within)) { z-index: 11; }
+/* 2文以上の説明は1文ずつ改行し、文の途中で折り返さない(docs/DESIGN.md 10.) */
+.help-tip-text .tip-line { display: block; }
+/* 複数文の注意書きは左揃えの囲みにし、要点(strong)を1行目に独立させる */
+
+/* 版番号は不具合の報告でしか見ないので、作業面の下の右端に補足の字で置く(要件の確認と同じ位置) */
+.bottom-row { margin: var(--space-4) 0 var(--space-3); display: flex; justify-content: flex-end; }
+.bottom-row > .release-note { margin: 0; padding-block: var(--space-2); color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
+/* 要件の確認でも、添削の画面と同じ右端・同じ高さに版番号を出す(モードを替えて消えると壊れたように見えるため) */
+/* 下の余白(--set-tail)は、判定のカードが長いとき一番下で左右のカードの下端をそろえるために app.js が足す */
+.set-release-note { margin: var(--space-4) 0 calc(var(--space-3) + var(--set-tail, 0px)); padding-block: var(--space-2); color: var(--muted); font-size: var(--text-xs); text-align: right; white-space: nowrap; }
+.application-set-panel[hidden] + .set-release-note { display: none; }
+.empty-state { grid-column: 1 / -1; margin: 0; padding: var(--space-5); color: var(--muted); background: var(--subtle); border-radius: var(--radius-md); text-align: center; font-size: var(--text-xs); }
+
+/* レポートの添削と同じく、左に入れる操作(見出し・ファイルを追加・書類の枠)、右に結果を置く。
+   書類を足すとすぐ横に判定が出て、スクロールしなくても見えるように。2つのモードで目の置き場所もそろう */
+.application-set-panel { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: var(--space-4); align-items: stretch; }
+/* 判定や症例の表を下へ読み進めても、書類の枠と見比べ、ファイルを足し外しできるよう、レポートの添削の手順の列と同じ高さに留める(高さは app.js) */
+.set-rail { position: sticky; top: var(--rail-top, 56px); align-self: start; padding: var(--space-5); background: var(--paper); border-radius: var(--radius-lg); }
+.set-work { min-width: 0; display: flex; flex-direction: column; }
+/* 判定が出る前は、レポートの添削と同じ投入欄を作業面にする。判定が出たら隠して判定のカードにする */
+.set-work > .drop-zone { flex: 1 0 auto; margin-top: 0; background: var(--paper); border-color: var(--outline); }
+.set-work:has(> .set-results:not([hidden])) > .drop-zone { display: none; }
+.application-set-panel.dragging .set-work > .drop-zone { background: var(--primary-soft); border-color: var(--primary); box-shadow: var(--focus-ring); }
+.application-set-panel.dragging .set-work > .drop-zone > strong { color: var(--ink); }
+.application-set-panel.dragging .set-work .drop-icon { color: var(--primary); }
+.set-intro, .set-result-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-5); }
+.set-result-heading { flex-direction: column; gap: var(--space-2); }
+/* カードの見出しは個別レポートの手順の見出しと同じ大きさにし、結果の見出し(24px)を主役にする */
+.set-intro h2 { margin: 0; font-size: var(--text-lg); }
+.set-result-heading h3 { margin: 0; font-size: var(--text-xl); }
+.set-overall { display: flex; align-items: center; gap: var(--space-2); }
+.set-overall-icon { flex: none; width: 28px; height: 28px; }
+.set-overall.pass .set-overall-icon { color: var(--primary); }
+.set-overall.fail .set-overall-icon { color: var(--danger); }
+.set-overall.incomplete .set-overall-icon { color: var(--warning); }
+.set-intro p:last-child { max-width: 53rem; margin: var(--space-2) 0 0; color: var(--muted); font-size: var(--text-sm); }
+.set-title-row { display: flex; align-items: center; gap: var(--space-3); }
+.set-file-button { margin-top: var(--space-4); }
+/* 書類の枠。7つを最初から並べ、入口と「何が足りないか」の表示を兼ねる。箱で囲まず、判定の一覧と同じく線で分ける */
+/* 広い窓で外すボタンがファイル名から離れすぎないよう、縦一列のときはカードの幅に上限を置く(下の @media) */
+.set-slots { margin: var(--space-4) 0 0;padding: 0; list-style: none; border-top: 1px solid var(--line); border-radius: var(--radius-sm); transition: background-color .15s; }
+.set-slot { min-height: 40px; display: grid; grid-template-columns: 7rem minmax(0, 1fr) 32px; align-items: center; gap: var(--space-3); border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
+.set-slot-label { color: var(--muted); }
+/* まだの枠の「なし」は灰、入れたファイルは本文の色にして、足りない枠が目で拾えるようにする */
+.set-slot-file { min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.set-slot.filled .set-slot-file { color: var(--ink); }
+.set-slot.unknown .set-slot-label { color: var(--warning); }
+/* アイコンだけのボタンは丸(円)にする。ほかのボタンと同じ丸い端で、マウスを乗せた面や選んだ枠も同じ形に見せる(DESIGN.md 第11節) */
+.set-slot-remove { width: 32px; height: 32px; display: grid; place-items: center; color: var(--muted); background: none; border: 0; border-radius: var(--radius-pill); cursor: pointer; }
+.set-slot-remove:hover { color: var(--ink); background: var(--subtle); }
+.set-slot-remove .icon { width: 16px; height: 16px; }
+/* ファイルをドラッグして窓に入ったとき(ドロップは窓全体で受ける。app.js)は、受け取る所を淡い青緑で示す。
+   投入欄が出ている間は投入欄だけを示し(2か所が同時に色を変えないように)、判定が出て投入欄を隠した後は書類の枠で示す */
+.application-set-panel.dragging:has(#set-results:not([hidden])) .set-slots { background: var(--primary-soft); }
+/* 置き換え・除外の知らせは、枠のすぐ下に補足の灰色で1件ずつ出す。2文の知らせは1文ずつ改行し、
+   件の間は判定の問題の間と同じ 8px 空けて、1件の中の改行と見分ける */
+.set-notice { margin: var(--space-3) 0 0; display: grid; gap: var(--space-2); color: var(--muted); font-size: var(--text-xs); }
+.set-notice-line > span { display: block; }
+/* 確かめていない項目は、見出しの合否の前提なので見出しのすぐ下に淡い灰の帯で出す。誤りではないので印も赤・琥珀も使わない。
+   1行目(何を足すか)は本文の色の太字、項目の並びは補足の灰色にする */
+.alert.set-skipped { align-self: stretch; margin: var(--space-2) 0 0; display: grid; gap: var(--space-1); }
+.alert.set-skipped strong { margin: 0; }
+.set-skipped-line { color: var(--muted); font-size: var(--text-xs); }
+.set-skipped-line > span { display: block; }
+/* 項目は、書類の名前を左の列にそろえ、項目の並びを右の列で折り返す(左を縦に見れば足す書類が分かるように) */
+.set-skipped-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-3); row-gap: var(--space-1); color: var(--muted); font-size: var(--text-xs); }
+.set-skipped-row { display: contents; }
+.set-skipped-doc { color: var(--ink); }
+/* 判定が短くても、左のカードと下端がそろうよう行の高さまで伸ばす */
+.set-results { flex: 1 0 auto; padding: var(--space-5); background: var(--paper); border-radius: var(--radius-lg); }
+/* 判定は箱で囲まず、1列の一覧を細い線で分ける(2列だと説明の文が狭い幅で折り返すため) */
+/* 一覧・表・帯はカードの中の幅いっぱいにし、右端を1か所にそろえる(長くなりすぎないよう、縦一列のときはカードの幅を抑える) */
+.set-checks { margin-top: var(--space-4); display: grid; gap: var(--space-5); }
+/* 申請の要件と様式の記入は段に分け、段の名前は一覧の上に小さく置く。症例の表の見出しも同じ形にする */
+.set-check-section h4, .set-table-heading { margin: 0 0 var(--space-2); font-size: var(--text-sm); }
+.set-check { padding: var(--space-3) 0; display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); border-bottom: 1px solid var(--line); }
+.set-check-list > .set-check:first-child { border-top: 1px solid var(--line); }
+/* 問題のなかった記入の点検を畳んだ行。三角は指摘一覧の「スキップした指摘」と同じ自前のもの */
+.set-passed > summary { min-height: 40px; display: flex; align-items: center; gap: var(--space-3); color: var(--muted); font-size: var(--text-xs); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); cursor: pointer; list-style: none; }
+.set-check-list + .set-passed > summary { border-top: 0; }
+.set-passed > summary::-webkit-details-marker { display: none; }
+.set-passed > summary::before { content: ""; flex: none; width: 0; height: 0; border-block: 5px solid transparent; border-left: 7px solid var(--muted); }
+.set-passed[open] > summary::before { transform: rotate(90deg); }
+.set-passed > summary .set-check-icon { color: var(--primary); }
+.set-passed[open] > .set-check-list > .set-check:first-child { border-top: 0; }
+.set-check-icon { width: 24px; height: 24px; display: grid; place-items: center; }
+/* 判定の印は、状態表示の中の印と同じ 16px の線の絵(DESIGN.md 第11節) */
+.set-check-icon > .icon { width: 16px; height: 16px; }
+/* 印は丸の面を付けず、色の印だけにする */
+.set-check.pass .set-check-icon { color: var(--primary); }
+.set-check.fail .set-check-icon { color: var(--danger); }
+.set-check.unknown .set-check-icon { color: var(--warning); }
+.set-check strong, .set-check small { display: block; }
+.set-check strong { font-size: var(--text-xs); }
+.set-check small { margin-top: 2px; color: var(--muted); font-size: var(--text-xs); }
+.set-check small .set-detail-line { display: block; }
+/* 記入の点検の説明は、問題ごとに少し間を空け、比べた値の行は1字下げて文と区別する */
+.set-finding + .set-finding { margin-top: var(--space-2); }
+.set-check .set-finding > small:first-child:not(:last-child) { color: var(--ink); }
+.set-check small.set-finding-value { margin-top: 0; padding-left: 1em; }
+/* 直す行の比べた値は、問題の文と同じ本文の色にする(値のない補足の文「各行は、…数えています。」は灰色のままで、補足と読み分けられるように)。
+   適合の行は軽くするので灰色のまま */
+.set-check:not(.pass) small.set-finding-value { color: var(--ink); }
+/* 適合は直すものではないので、見出しを普通の太さにし上下の余白を詰めて、不適合・判定不能に目が行くようにする。
+   説明(何例あったか)は見出しの根拠なので、見出しの下に置いて組で読ませる(横に並べると見出しの長さで位置がばらつく) */
+.set-check.pass { padding: var(--space-2) 0; }
+.set-check.pass strong { font-weight: 400; }
+/* 症例の表は枠と見出しの帯で囲まず、判定の一覧と同じく線だけで分ける */
+.set-table-wrap { margin-top: var(--space-5); overflow-x: auto; }
+/* 列の見出しも値も表の中の大きさ(14px。DESIGN.md「文字サイズ」)。見比べる日付を補足の大きさにせず、見出しは灰色と下の濃い線で値と分ける */
+.set-table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: var(--text-sm); }
+.set-table th, .set-table td { padding: var(--space-3) var(--space-3) var(--space-3) 0; text-align: left; border-bottom: 1px solid var(--line); }
+.set-table th { color: var(--muted); border-bottom-color: var(--ink); }
+/* 列の間は 32px を最小にし、余った幅は中身の幅に応じて各列に配る(最後の列だけに渡すと、短い値の右が空いて表が左に寄って見える) */
+.set-table :is(th, td):not(:last-child) { padding-right: var(--space-6); white-space: nowrap; }
+.set-table .set-unknown-value { color: var(--warning); }
+.set-table .set-not-applicable { color: var(--muted); }
+
+.privacy-notice { margin: var(--space-4) 0 var(--space-4); padding: var(--space-2) var(--space-5); display: flex; gap: var(--space-3); align-items: flex-start; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); font-size: var(--text-xs); }
+.privacy-notice > div { min-width: 0; }
+.privacy-notice strong { color: var(--ink); }
+.privacy-notice p { max-width: 100ch; margin: var(--space-1) 0 0; text-wrap: pretty; }
+.privacy-notice .privacy-warning { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); }
+.privacy-details { display: block; }
+/* 標準の三角は文字の下端に合わせて置かれ、アイコン付きの見出しと上下がずれるため、自前の三角を中央にそろえる */
+.privacy-details > summary { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; list-style: none; }
+.privacy-details > summary::-webkit-details-marker { display: none; }
+.privacy-details > summary::before { content: ""; flex: none; width: 0; height: 0; border-block: 5px solid transparent; border-left: 7px solid var(--muted); }
+.privacy-details[open] > summary::before { transform: rotate(90deg); }
+.privacy-items { margin: var(--space-3) 0 0; display: grid; gap: var(--space-3); }
+.privacy-item { padding-top: var(--space-3); border-top: 1px solid var(--line); }
+/* 見出しは本文の色の太字、アイコンは灰色(注意の重みは見出しと本文の太字で伝える) */
+.privacy-item h4 { margin: 0; color: var(--ink); font-size: var(--text-xs); }
+.privacy-item h4 > .icon { color: var(--muted); }
+.privacy-item p { margin-top: 2px; }
+/* 文の役割(事実・すべきこと・手順・補足)ごとに段落を分け、行の位置で読み分けられるようにする */
+.privacy-item p + p { margin-top: 0; }
+/* すべきことの文は本文の色の普通の太さにし、左の縦線でくくって灰色の事実と見分ける(白の太字が項目の見出しと重なると、開いたときに白い太字の行が続いて読みにくいため) */
+.privacy-item .privacy-action { margin-block: var(--space-1); padding-left: var(--space-2); color: var(--ink); border-left: 2px solid var(--outline); }
+/* 設定の手順は、最後の設定の名前と「をオフにします。」を離さず、矢印の後ろで改行する */
+.privacy-item .keep-together { white-space: nowrap; }
+
+[hidden] { display: none !important; }
+/* Material Design 3: shared surface, shape and interaction roles (docs/DESIGN.md §8). */
+.site-header { background: var(--canvas); border-bottom: 0; }
+/* 下へ読み進めている間は、ロゴの上の空きを 4px だけ残して画面の外へ逃がし、読む欄を広く取る。
+   一番上にいるときは空きをそのまま見せる。逃がす量は .header-inner の上の余白から 4px を引いた値 */
+.site-header { --header-tuck: 12px; top: calc(-1 * var(--header-tuck)); }
+/* ヘッダーの下に地の色の帯を一緒に貼り付け、下へ読み進めてもカードがヘッダーの部品に張り付かないようにする。
+   高さは上の --header-tuck で残した空きと同じ 4px にし、切替・丸いボタンの上下の空き(どちらも 8px)をそろえる */
+.site-header::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: var(--space-1); background: var(--canvas); }
+/* 上の余白は、ロゴの下から下のカードまでの空きにそろえる(窓の題名の帯のすぐ下でも詰まって見えないように) */
+.header-inner { min-height: 56px; padding-top: var(--space-4); gap: var(--space-4); flex-wrap: wrap; }
+.header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-left: auto; }
+/* 押せる範囲48pxのうち見える丸は40pxなので、丸の右端をカードの端にそろえるため4px外へ出す */
+.theme-toggle { width: 48px; height: 48px; margin-right: calc(-1 * var(--space-1)); flex: none; position: relative; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-pill); color: var(--muted); background: transparent; isolation: isolate; }
+.theme-toggle::before, .theme-toggle::after { content: ""; position: absolute; inset: var(--space-1); border-radius: inherit; pointer-events: none; }
+.theme-toggle::before { background: var(--subtle); z-index: -2; }
+.theme-toggle::after { background: currentColor; opacity: 0; z-index: -1; transition: opacity .15s; }
+@media (hover: hover) { .theme-toggle:hover::after { opacity: .08; } }
+.theme-toggle:active::after { opacity: .10; }
+.theme-icon { width: 24px; height: 24px; }
+.theme-icon-moon { display: none; }
+/* ダークのときも青緑の面にはしない(今のテーマは月・太陽のアイコンで分かる) */
+:root[data-theme="dark"] .theme-toggle { color: var(--ink); }
+:root[data-theme="dark"] .theme-icon-sun { display: none; }
+:root[data-theme="dark"] .theme-icon-moon { display: block; }
+/* ヘッダーのリンクは本文の色の文字に灰色のアイコン。ホバーで淡い灰の面を敷く */
+.header-link { min-height: 40px; display: inline-flex; align-items: center; border-color: transparent; border-radius: var(--radius-pill); color: var(--ink); }
+.header-link .icon { color: var(--muted); }
+.header-link:hover { background: var(--subtle); border-color: transparent; }
+.page-intro h1 { font-weight: 400; }
+/* 右の操作群の先頭に置く。画面の中身を切り替える操作なので、評価基準・テーマ切替との間を少し広く空ける*/
+.site-header .mode-switch { margin: 0 var(--space-3) 0 0; }
+.site-header .mode-button { min-width: 112px; }
+.mode-button:hover:not(.active) { color: var(--ink); }
+/* 選んだ方は白い札の形で分かるので、文字は本文の色にする(青緑は次に押すボタンと終わった印だけ。DESIGN.md 第2節) */
+.mode-button.active { color: var(--ink); background: var(--segment-thumb); border-color: var(--line); }
+.work-area { border-color: transparent; }
+/* 読み込む前は、白いカードの中に投入欄を入れず、投入欄そのものを作業面にする(枠を二重にしない)。
+   透明な縁も外し、投入欄を左の列と同じ高さ・要件の確認の投入欄と同じ大きさにする */
+.work-area:has(> .drop-zone:not([hidden])) { padding: 0; background: transparent; border-width: 0; }
+.work-area > .drop-zone { background: var(--paper); border-color: var(--outline); }
+/* ファイルをドラッグしている間だけ、投入欄を淡い青緑の面と枠に変える */
+.work-area.dragging > .drop-zone { background: var(--primary-soft); border-color: var(--primary); }
+.work-area.dragging .drop-icon { color: var(--primary); }
+/* 何も失わずに閉じるボタン(キャンセル)。青緑は次に押すものの色なので、灰色の枠に本文の色の文字にする */
+.button.neutral { color: var(--ink); background: transparent; border-color: var(--outline); }
+.button.neutral:hover:not(:disabled) { background: var(--subtle); }
+.button.neutral:not(:disabled):active { color: var(--ink); background: var(--subtle-active); }
+.button.text { padding-inline: 0; }
+/* 押せないボタンは塗らずに薄い枠だけにする(塗りがあると押せるボタンと同じ重さに見えるため) */
+.button:disabled { color: var(--muted); background: transparent; border-color: var(--line); }
+.button:not(:disabled):active { background: var(--subtle-active); color: var(--ink); }
+/* 押している間は、乗せたときより一段濃くし、押せたことが分かるようにする */
+.button.primary:not(:disabled):active { background: var(--primary-fill-active); color: var(--on-primary); }
+/* 確認の窓の、何も失わない側(「この画面に留まる」など)。既定の選択だと分かる塗りは残し、話を進める主ボタンより弱くする(明るい塗りだと問いの文より先に目に入るため) */
+.button.tonal { color: var(--on-primary-container); background: var(--primary-soft); }
+.button.tonal:hover:not(:disabled) { background: var(--primary-soft-hover); }
+.button.tonal:not(:disabled):active { background: var(--primary-soft-active); color: var(--on-primary-container); }
+/* ChatGPT のボタンは公式の見た目を保つため、押している間も塗りを変えない */
+.button.chatgpt:not(:disabled):active { background: var(--chatgpt-fill); color: var(--on-chatgpt); }
+.option-group { background: var(--subtle); border-color: transparent; }
+.option-row { padding-block: var(--space-1); }
+.privacy-notice { background: var(--surface-container); border-color: transparent; }
+/* 手順のカードの下の取り扱いの注意は一度読めば足りるので、面を敷かず地の上に置き、見出しも灰色の普通の太さにしてカードより静かにする */
+.rail-column > .privacy-notice { margin: var(--space-4) 0 0; padding: var(--space-2) var(--space-1); background: transparent; }
+.privacy-details > summary strong { font-weight: 400; color: var(--muted); transition: color .15s; }
+@media (hover: hover) { .privacy-details > summary:hover strong { color: var(--ink); } }
+:is(button, a, input, select, textarea, summary, [tabindex]):focus-visible, .button:focus-visible, .skip-button:focus-visible, .mode-button:focus-visible, .header-link:focus-visible, .modal-close:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 2px; box-shadow: none; }
+@media (max-width: 560px) {
+  .header-inner { flex-wrap: wrap; padding: var(--space-3) 0; gap: var(--space-2); }
+  .brand { min-width: 0; gap: var(--space-2); }
+  .brand-mark { width: 24px; height: 24px; }
+  .brand strong, .brand-wordmark { font-size: var(--text-md); }
+  .header-link { margin-left: auto; }
+  /* 2段に収める: 評価基準と切り替えはロゴの行の右に置き、モードの切り替えだけを下の段いっぱいに出す */
+  .header-actions { display: contents; }
+  .site-header .mode-switch { order: 1; }
+}
+
+/* 左の列が440pxあるので、右の作業面が約540pxを切る幅では縦一列に並べる */
+@media (max-width: 1040px) {
+  .workflow { grid-template-columns: 1fr; }
+  .rail-column { position: static; }
+  /* 縦一列では投入欄が手順の下の細い欄になるので、ロゴを出さない */
+  .work-area .drop-brand { display: none; }
+}
+/* 要件の確認は、右の判定のカードに症例の表(最小 34rem)が収まらない幅では縦一列に並べる(表に横スクロールを出さないため)。
+   一列では書類の枠の下の投入欄が窓の外にあることがあるので、ドラッグ中は書類の枠でも示す */
+@media (max-width: 1119px) {
+  /* 縦一列では2枚のカードを中身 40rem(640px)までにする。広い窓で行の線とファイル名から×までが長くなり、目でたどりにくくならないように */
+  .application-set-panel { grid-template-columns: 1fr; max-width: calc(40rem + 2 * var(--space-5)); }
+  .set-rail { position: static; }
+  .set-work .drop-brand { display: none; }
+  .application-set-panel.dragging .set-slots { background: var(--primary-soft); }
+}
+@media (max-width: 560px) {
+  .page-shell { width: min(100% - 24px, var(--content-width)); }
+  .ai-run-row .button { flex-basis: 100%; }
+  .header-inner { width: min(100% - 24px, var(--content-width)); padding: var(--space-2) 0; }
+  .site-header { --header-tuck: 4px; }
+  /* 下の段は切替(見える形と箱が同じ)なので、下の余白を 4px 減らし、下の帯と合わせた空きを上の丸いボタンの空き(8px)にそろえる */
+  .header-inner { padding-bottom: var(--space-1); }
+  .mode-switch, .site-header .mode-switch { width: 100%; margin-right: 0; }
+  .mode-button { min-width: 0; flex: 1; padding-inline: var(--space-2); }
+  .step-rail { padding: 0 var(--space-4); }
+  .work-area, .set-rail, .set-results { padding: var(--space-5) var(--space-4); }
+  .set-intro, .set-result-heading { flex-direction: column; }
+  .drop-zone { min-height: 220px; }
+  .count-cards { grid-template-columns: 1fr; }
+  .result-header, .findings-header { align-items: flex-start; flex-direction: column; }
+  .set-table-wrap { overflow: visible; border: 0; }
+  .set-table { min-width: 0; border-collapse: separate; border-spacing: 0 10px; }
+  .set-table thead { display: none; }
+  .set-table, .set-table tbody, .set-table tr, .set-table td { display: block; width: 100%; }
+  .set-table tr { padding: var(--space-2) var(--space-3); background: var(--subtle); border: 1px solid var(--line); border-radius: var(--radius-md); }
+  .set-table td { padding: var(--space-2) 0; display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-3); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .set-table td:last-child { border-bottom: 0; }
+  .set-table :is(th, td):not(:last-child) { padding-right: 0; white-space: normal; }
+  .set-table td::before { content: attr(data-label); color: var(--muted); font-weight: 700; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+.finding-quotes { margin: var(--space-2) 0 0; display: grid; gap: var(--space-1); }
+/* レポート本文からの引用。左の色線ではなく、薄い面で囲む */
+.finding-quotes blockquote {
+  margin: 0; padding: var(--space-2) var(--space-3); color: inherit; background: var(--subtle);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  font-size: var(--text-sm); word-break: break-all;
+}
+
+
+/* スキップは判定結果ではないので、成功の色やチェック印を使わない。 */
+.skip-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--subtle); border-radius: var(--radius-md); color: var(--muted); font-size: var(--text-sm); }
+.skip-controls .button { flex: none; white-space: nowrap; }
+.skip-controls .skipped-note, .skipped-findings > summary .skipped-note { margin-left: var(--space-2); }

@@ -1,0 +1,269 @@
+Capgras　ライセンスと利用条件
+==============================================
+
+Capgrasを使う前に、この文書を読んでください。
+使い始めた時点で、下の利用条件に同意したものとします。
+
+目次
+　同意する内容
+　　・利用条件
+　出典とライセンスの案内
+　　・厚生労働省の資料の出典
+　　・Capgrasに入っている他者のソフトウェア
+
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 利用条件
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. 無償・無保証
+
+   ・Capgrasは、個人が作成したもので、無償です。
+
+   ・厚生労働省が作ったもの・認めたものではありません。
+
+   ・正しく動くこと、指摘に漏れや誤りがないこと、
+   　審査に合格することを保証しません。
+
+   ・Capgrasを使ったこと、または使えなかったことで
+   　生じた損害について、作成者は、
+   　故意または重大な過失があるときを除き、
+   　責任を負いません。
+
+
+2. 自己判断
+
+   ・指摘は参考です。
+
+   ・直すかどうか、提出してよいかは、
+   　利用者自身が判断してください。
+
+
+3. 患者情報の取り扱い
+
+   ・レポートと患者情報の取り扱いは、
+   　所属する施設の規程に従ってください。
+
+
+4. AI添削
+
+   ・AI添削には、ChatGPTの有料プランが必要です。
+   　利用者自身のプランの利用枠を使います。
+
+   ・CapgrasがAI添削に料金を取ることはありません。
+   　利用の上限は、利用者の契約によります。
+
+   ・OpenAIの利用規約に従ってください。
+
+   ・個人を特定できる情報が残っていないか、
+   　送る前の画面で確かめてください。
+   　マスキングは完全ではありません。
+
+   ・OpenAIの方針が変わると、
+   　予告なくAI添削が使えなくなることがあります。
+
+
+5. ライセンス
+
+   ・Capgras本体は、Apache License 2.0で提供しています。
+   　全文は、programフォルダーのすぐ下のLICENSE（英語）にあります。
+
+   ・厚生労働省の資料の抜粋などは、
+   　Apache License 2.0の対象外です。
+   　出典と条件は、programフォルダーのNOTICEにあります。
+
+
+6. 変更・終了
+
+   ・作成者は、予告なくCapgrasを変更したり、
+   　配布をやめたりすることがあります。
+
+   ・この利用条件を変えるときは、
+   　ダウンロードのページでお知らせします。
+
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 厚生労働省の資料の出典
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+出典の資料の一覧は、programフォルダーのNOTICEにあります。
+
+
+◇ 評価基準と様式
+
+「評価基準」画面と添削に使う基準の一部、様式の定義、
+別紙1の図は、厚生労働省の公開資料を加工して作りました。
+抜粋・図の切り出し・タグと補足の追加・表示の整形は、
+Capgrasが行っています。
+様式3-1の原本は、加工せずに入れています。
+資料から写した文・図と、様式3-1の原本は、
+どのファイルに入っていても、
+Apache License 2.0の対象外です。
+厚生労働省の利用規約に従い、
+公共データ利用規約（第1.0版）のもとで使っています。
+
+推奨基準は、作成者が添削で使っている基準です。
+厚生労働省の資料でも、
+特定の医療機関の取り決めでもありません。
+
+
+◇ 医療機関名の一覧
+
+全国の病院・診療所の名の一覧を使っています。
+AIへ送る前に、前医などの医療機関名を、
+確かめる候補として拾うためです。
+
+一覧は、厚生労働省の「医療情報ネットのオープンデータ」
+（病院・診療所の施設票）から作りました。
+正式名称から法人格などを除く加工は、Capgrasが行っています。
+この一覧は、どのファイルに入っていても、
+Apache License 2.0の対象外です。
+厚生労働省の利用規約に従い、
+公共データ利用規約（第1.0版）のもとで使っています。
+
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Capgrasに入っている他者のソフトウェア
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Capgrasには、次のソフトウェアが入っています。
+それぞれのライセンスに従って使っています。
+Capgras本体のライセンス（Apache License 2.0）は、
+これらには及びません。
+
+名前の行の下に、ライセンス文の場所を書いています。
+場所は、programフォルダーの中のものです。
+
+
+◇ Windows版
+
+  名前                   バージョン ライセンス
+    ライセンス文の場所
+
+  Node.js                24.24.0    MITほか
+    .runtime\node-v24.24.0-win-x64\LICENSE
+    ※npm・corepackなど、Node.jsに付属するものを含みます。
+    　各部品のライセンス文は、上のLICENSEと、
+    　次のフォルダーの中の各フォルダーにあります。
+    　　.runtime\node-v24.24.0-win-x64\node_modules\
+
+  JSZip                  3.10.1     MIT
+    node_modules\jszip\LICENSE.markdown
+    ※MITとGPLv3の選択制のうち、MITを選んでいます。
+    ※下のcore-util-isからutil-deprecateまでは、
+    　JSZipが使う部品です。
+
+  core-util-is           1.0.3      MIT
+    node_modules\core-util-is\LICENSE
+
+  immediate              3.0.6      MIT
+    node_modules\immediate\LICENSE.txt
+
+  inherits               2.0.4      ISC
+    node_modules\inherits\LICENSE
+
+  isarray                1.0.0      MIT
+    node_modules\isarray\README.md
+    ※ライセンス文は、README.mdの末尾にあります。
+
+  lie                    3.3.0      MIT
+    node_modules\lie\license.md
+
+  pako                   1.0.11     MITおよびZlib
+    node_modules\pako\LICENSE
+
+  process-nextick-args   2.0.1      MIT
+    node_modules\process-nextick-args\license.md
+
+  readable-stream        2.3.8      MIT
+    node_modules\readable-stream\LICENSE
+
+  safe-buffer            5.1.2      MIT
+    node_modules\safe-buffer\LICENSE
+
+  setimmediate           1.0.5      MIT
+    node_modules\setimmediate\LICENSE.txt
+
+  string_decoder         1.1.1      MIT
+    node_modules\string_decoder\LICENSE
+
+  util-deprecate         1.0.2      MIT
+    node_modules\util-deprecate\LICENSE
+
+  Inter                  4.001      SIL Open Font License 1.1
+    app\public\fonts\OFL-Inter.txt
+    ※画面の英数字のフォントです。
+
+
+◇ Mac版
+
+  名前                   バージョン ライセンス
+    ライセンス文の場所
+
+  Node.js                24.24.0    MITほか
+    .runtime/node-v24.24.0-darwin-arm64/LICENSE（Appleシリコン用）
+    .runtime/node-v24.24.0-darwin-x64/LICENSE（Intel用）
+    ※npm・corepackなど、Node.jsに付属するものを含みます。
+    　各部品のライセンス文は、上のLICENSEと、
+    　次のフォルダーの中の各フォルダーにあります。
+    　　.runtime/node-v24.24.0-darwin-arm64/lib/node_modules/
+    　　.runtime/node-v24.24.0-darwin-x64/lib/node_modules/
+
+  JSZip                  3.10.1     MIT
+    node_modules/jszip/LICENSE.markdown
+    ※MITとGPLv3の選択制のうち、MITを選んでいます。
+    ※下のcore-util-isからutil-deprecateまでは、
+    　JSZipが使う部品です。
+
+  core-util-is           1.0.3      MIT
+    node_modules/core-util-is/LICENSE
+
+  immediate              3.0.6      MIT
+    node_modules/immediate/LICENSE.txt
+
+  inherits               2.0.4      ISC
+    node_modules/inherits/LICENSE
+
+  isarray                1.0.0      MIT
+    node_modules/isarray/README.md
+    ※ライセンス文は、README.mdの末尾にあります。
+
+  lie                    3.3.0      MIT
+    node_modules/lie/license.md
+
+  pako                   1.0.11     MITおよびZlib
+    node_modules/pako/LICENSE
+
+  process-nextick-args   2.0.1      MIT
+    node_modules/process-nextick-args/license.md
+
+  readable-stream        2.3.8      MIT
+    node_modules/readable-stream/LICENSE
+
+  safe-buffer            5.1.2      MIT
+    node_modules/safe-buffer/LICENSE
+
+  setimmediate           1.0.5      MIT
+    node_modules/setimmediate/LICENSE.txt
+
+  string_decoder         1.1.1      MIT
+    node_modules/string_decoder/LICENSE
+
+  util-deprecate         1.0.2      MIT
+    node_modules/util-deprecate/LICENSE
+
+  Inter                  4.001      SIL Open Font License 1.1
+    app/public/fonts/OFL-Inter.txt
+    ※画面の英数字のフォントです。
+
+
+――――――――――――――――――――
+◇ AI添削のためのソフトウェア
+
+AI添削では、マスキングした内容を、
+CapgrasがOpenAIへ直接送ります。
+AI添削のためのソフトウェアは、Capgrasに入っていません。
+Capgrasが別に取得することもありません。

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="精神保健指定医ケースレポートを提出前に点検・添削するアプリ">
+  <title>__APP_NAME__</title>
+  <link rel="icon" href="__APP_FAVICON__" sizes="16x16 32x32 48x48">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="__APP_NAME__ ホーム">
+        __APP_BRAND__
+      </a>
+      <div class="header-actions">
+        <nav class="mode-switch" aria-label="画面の切り替え">
+          <button id="single-mode-button" class="mode-button active" type="button" aria-pressed="true">レポートの添削</button>
+          <button id="set-mode-button" class="mode-button" type="button" aria-pressed="false">要件の確認</button>
+        </nav>
+        <a class="header-link" href="/rubrics.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l1.5 1.5L8 5.5M4 12.5l1.5 1.5L8 11.5M4 18.5l1.5 1.5L8 17.5M11 7h9M11 13h9M11 19h9"/></svg>評価基準</a>
+        <button id="color-theme" class="theme-toggle" type="button" aria-label="ダークモード" aria-pressed="false">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+          </svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <p id="export-notice" class="alert" role="status" hidden></p>
+    <section class="page-intro" aria-labelledby="page-title">
+      <h1 id="page-title" class="sr-only">レポートの添削</h1>
+    </section>
+
+    <div id="single-mode">
+    <div class="workflow">
+      <!-- 取り扱いの注意は③の次に目が行くよう、手順のカードのすぐ下に置く(docs/画面/構成と部品.md) -->
+      <div class="rail-column">
+      <div class="step-rail" aria-label="レポートの添削の3つの手順">
+      <section id="step1-card" class="step-card step-primary" data-state="ready" aria-labelledby="step1-title">
+        <div class="step-heading">
+          <span id="step1-number" class="step-number" aria-hidden="true">1</span>
+          <h2 id="step1-title">記載チェック<span id="step1-state" class="sr-only">（現在の手順）</span></h2>
+          <span class="help-tip privacy-chip tip-over-header"><button class="help-tip-badge" type="button" aria-describedby="local-only-help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="sr-only">PC内で完結</span></button><span id="local-only-help" class="help-tip-text" role="tooltip">ファイルや患者情報を外部へ送信せず、元のファイルも書き換えません</span></span>
+        </div>
+
+        <input id="file-input" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+        <button id="file-button" class="button primary full" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v2"/><path d="M5 19h12.5a2 2 0 0 0 1.9-1.4l1.8-5.3A1 1 0 0 0 20.3 11H8.2a2 2 0 0 0-1.9 1.4z"/></svg><span id="file-button-label">ファイルを選択</span></button>
+
+        <fieldset class="digit-rule">
+          <legend>数字の表記</legend>
+          <label class="radio-row"><input type="radio" name="digit-rule" value="hankaku" checked><span>すべて半角</span></label>
+          <label class="radio-row"><input type="radio" name="digit-rule" value="mixed"><span>1桁は全角</span></label>
+        </fieldset>
+
+        <div id="analysis-status" class="analysis-status" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <div><strong id="status-title">記載チェックをしています</strong><small id="status-file"></small></div>
+        </div>
+        <div id="error-panel" class="alert danger" role="alert" hidden></div>
+
+      </section>
+
+      <section id="step2-card" class="step-card" data-state="future" aria-labelledby="step2-title">
+        <div class="step-heading">
+          <span id="step2-number" class="step-number" aria-hidden="true">2</span>
+          <h2 id="step2-title" tabindex="-1">AI添削<span id="step2-state" class="sr-only">（まだ添削できません）</span></h2>
+          <span class="help-tip privacy-chip send-chip"><button class="help-tip-badge" type="button" aria-describedby="send-help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"/><path d="m9 15 3-3 3 3"/><path d="M12 12v9"/></svg><span class="sr-only">外部AIへ送信</span></button><span class="help-tip-text" role="tooltip"><span id="send-help" class="tip-line">マスキング済みの内容をOpenAIへ送信します</span></span></span>
+        </div>
+        <!-- Sign in with ChatGPT のログイン(開発中。サーバーが有効にしたときだけ app-siwc.js が出す。docs/画面/構成と部品.md「手順カード」) -->
+        <div id="siwc-panel" class="siwc-panel" hidden>
+          <p id="siwc-state" class="siwc-state"></p>
+          <button id="siwc-login" class="button chatgpt full" type="button" hidden>Continue with ChatGPT</button>
+          <small id="siwc-login-note" class="phase-note" hidden><span class="note-line">続ける前に、<a id="siwc-privacy-link" class="siwc-note-link" href="#single-privacy-notice">取り扱いの注意</a>を読んでください。</span></small>
+          <small id="siwc-cancel-note" class="siwc-cancel-note" hidden>ページを閉じたときは、「やめる」からやり直せます。</small>
+          <button id="siwc-cancel" class="button secondary compact" type="button" hidden>やめる</button>
+        </div>
+        <div id="ai-run-row" class="ai-run-row">
+          <strong id="ai-provider-name" class="ai-provider-name" hidden>Codex（ChatGPT）</strong>
+          <button id="ai-button" class="button primary" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg><span id="ai-button-label">AI添削を実行</span></button>
+        </div>
+
+        <div id="ai-status" class="analysis-status" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <div><div id="ai-status-text" class="ai-status-text">AIが添削しています…</div><span id="ai-elapsed" class="ai-elapsed" aria-hidden="true"></span><small id="ai-wait-note" class="ai-wait-note"><span class="nobr">10分ほど</span><wbr><span class="nobr">かかることがあります。</span><wbr><span class="nobr">画面を閉じずに</span><wbr><span class="nobr">お待ちください。</span></small><button id="ai-cancel" class="button secondary compact" type="button">やめる</button></div>
+        </div>
+        <div id="ai-error" class="alert danger" role="alert" hidden></div>
+
+      </section>
+
+      <section id="step3-card" class="step-card" data-state="future" aria-labelledby="step3-title">
+        <div class="step-heading">
+          <span id="step3-number" class="step-number" aria-hidden="true">3</span>
+          <h2 id="step3-title">Wordに保存<span id="step3-state" class="sr-only">（まだ保存できません）</span></h2>
+        </div>
+        <button id="export-button" class="button primary full" type="button" disabled aria-describedby="export-note export-disclaimer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg>コメント付きWordを保存</button>
+        <small id="export-note" class="phase-note"></small>
+        <button id="export-download" class="button secondary full" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg>ダウンロードで保存</button>
+        <!-- 保存の注意は、押す操作を妨げないよう保存のボタンの下に灰色の小さな文字で置く(docs/DESIGN.md 第10節) -->
+        <p id="export-disclaimer" class="export-disclaimer">元のコメントは今回の指摘に置き換わります。</p>
+      </section>
+      </div>
+        <details id="single-privacy-notice" class="privacy-notice privacy-details">
+          <summary><strong>患者情報を含むファイルの取り扱いについて</strong></summary>
+          <div>
+            <div class="privacy-items">
+              <section class="privacy-item">
+                <h4 class="with-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"/><path d="m9 15 3-3 3 3"/><path d="M12 12v9"/></svg>外部への送信</h4>
+                <p>記載チェックはこのPC内で完結し、ファイルや患者情報を外部へ送信しません。</p>
+                <p id="privacy-send-text">AI添削では、利用者が実行したときにのみ、マスキング済みの内容をOpenAIへ送信します。</p>
+                <p class="privacy-action">マスキングした内容でも、外部へ送ってよいかを、所属する施設の規程で確かめてください。</p>
+              </section>
+              <section class="privacy-item">
+                <h4 class="with-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.6 9.6 0 0 1 12 6c5 0 8.5 4.2 9.5 6-.5.9-1.6 2.5-3.2 3.8M6.3 7.6C4.4 8.9 3.1 10.8 2.5 12c1 1.8 4.5 6 9.5 6 1.6 0 3-.4 4.2-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>マスキングの限界</h4>
+                <p>レポートの個人情報を自動でマスキングしますが、すべての個人情報を確実に検出できるとは限りません。</p>
+                <p class="privacy-action">AIにレポートを送る際は、送信前のプレビューを確かめ、利用者自身の責任で送ってください。</p>
+              </section>
+              <section class="privacy-item">
+                <h4 class="with-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke-width="3" stroke-dasharray="3.34 3.34" stroke-linecap="butt"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.5"/></svg>AIアカウントの学習設定</h4>
+                <p class="privacy-action">AI添削を使う前に、学習に使われない設定にしてください。</p>
+                <p>ChatGPT の設定 → データコントロール →<wbr><span class="keep-together">「モデル改善に協力する」をオフにします。</span></p>
+                <p>オフにしても、送った内容がOpenAIに一定期間残ることがあります。</p>
+              </section>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <section id="work-area" class="work-area" aria-label="結果">
+        <div id="drop-zone" class="drop-zone">
+          <div class="drop-brand" aria-hidden="true">__APP_BRAND__</div>
+          <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v2"/><path d="M5 19h12.5a2 2 0 0 0 1.9-1.4l1.8-5.3A1 1 0 0 0 20.3 11H8.2a2 2 0 0 0-1.9 1.4z"/></svg>
+          <strong>Wordファイルをドロップ</strong>
+        </div>
+      <!-- スキップした・元に戻したことを読み上げソフトに伝える(見た目は一覧の1行で示す) -->
+      <div id="skip-live" class="sr-only" role="status" aria-live="polite"></div>
+      <div id="results" class="results" hidden>
+        <div class="result-header">
+          <div class="result-title"><h3 id="result-filename">結果</h3></div>
+          <!-- AIの一覧が加わると長くなるので、それぞれの見出しへの飛び先を置く。AI添削の前は記載チェックの一覧がすぐ下にあり要らないので、AI添削が終わってから2つそろえて出す -->
+          <nav id="result-jumps" class="result-jumps" aria-label="指摘一覧へ移動" hidden>
+            <button id="jump-local" class="jump-link" type="button" data-target="local-findings-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14.5l2 2 4-4"/></svg>記載チェックの指摘<span id="jump-local-count" class="jump-count"></span></button>
+            <button id="jump-ai" class="jump-link ai" type="button" data-target="ai-findings-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg>AIによる指摘<span id="jump-ai-count" class="jump-count"></span></button>
+          </nav>
+        </div>
+
+        <div id="version-alert" class="alert warning" role="status" hidden></div>
+        <div id="parse-alert" class="alert warning" hidden></div>
+
+        <div class="count-cards">
+          <article class="count-card">
+            <div class="count-card-title"><span>本文の文字数</span></div>
+            <div class="count-value"><strong id="actual-count">—</strong><span>字</span><small id="count-range-note"></small><span id="count-range-state" class="range-badge ng" hidden></span></div>
+            <div class="gauge" aria-hidden="true"><span id="gauge-range"></span><i id="gauge-marker"></i></div>
+            <p class="count-note declared-line">文字数欄の記入：<span id="declared-count"></span><span id="declared-state" class="range-badge ng" hidden></span><span id="declared-difference" class="declared-difference" hidden></span></p>
+          </article>
+        </div>
+
+        <div class="findings-header">
+          <div><h3 id="local-findings-title" tabindex="-1">記載チェックの指摘<span id="finding-total" class="heading-count"></span></h3></div>
+          <div id="finding-summary" class="summary-pills" aria-label="重要度別の件数"></div>
+        </div>
+        <p id="skip-explanation" class="sr-only">スキップした指摘は、保存するWordのコメントに含めません。</p>
+        <div id="findings-list" class="findings-list"></div>
+      </div>
+      <div id="ai-results" class="ai-results" hidden>
+        <div class="findings-header">
+          <div><h3 id="ai-findings-title" tabindex="-1">AIによる指摘<span id="ai-finding-total" class="heading-count"></span></h3></div>
+          <div id="ai-finding-summary" class="summary-pills"></div>
+          <p id="ai-meta" class="ai-meta"></p>
+        </div>
+        <div id="ai-pass-notice" class="alert warning" role="alert" hidden></div>
+        <!-- 右列は幅が狭いので、語句の途中で改行しないよう .nobr のかたまりの間(<wbr>)でだけ折り返す -->
+        <p class="ai-disclaimer"><span class="nobr">AIの指摘は</span><wbr><strong class="nobr">参考意見</strong><span class="nobr">です。</span><wbr><span class="nobr">一次資料で</span><wbr><span class="nobr">確かめてください。</span><br><span class="nobr">氏名・日付などは</span><wbr><span class="nobr">マスキングして</span><wbr><span class="nobr">AIに送り、</span><wbr><span class="nobr">指摘の中では</span><wbr><span class="nobr">元に戻して</span><wbr><span class="nobr">表示しています。</span></p>
+        <div id="ai-findings-list" class="findings-list"></div>
+        <details id="ai-not-assessable" class="not-assessable" hidden>
+          <summary id="ai-not-assessable-summary"></summary>
+          <p class="not-assessable-lead">指摘ではありません。<br>原本やカルテで確かめてください。</p>
+          <ul id="ai-not-assessable-list"></ul>
+        </details>
+      </div>
+      </section>
+    </div>
+
+    <div class="bottom-row">
+      <p class="release-note">ver __APP_VERSION__</p>
+    </div>
+    </div>
+
+    <section id="application-set-mode" class="application-set-panel" aria-labelledby="set-title" hidden>
+      <div class="set-rail">
+      <div class="set-intro">
+        <div>
+          <div class="set-title-row">
+            <h2 id="set-title">要件の確認</h2>
+            <span class="help-tip privacy-chip tip-over-header"><button class="help-tip-badge" type="button" aria-describedby="set-local-only-help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="sr-only">PC内で完結</span></button><span id="set-local-only-help" class="help-tip-text" role="tooltip">ファイルや患者情報を外部へ送信せず、元のファイルも書き換えません</span></span>
+          </div>
+          <p>症例の組み合わせが、申請の要件に合うか確かめます。</p>
+        </div>
+      </div>
+
+      <input id="set-file-input" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
+      <button id="set-file-button" class="button primary set-file-button" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span id="set-file-button-label">ファイルを追加</span></button>
+
+      <ul id="set-slots" class="set-slots" aria-label="確かめる書類"></ul>
+      <div id="set-notice" class="set-notice" role="status" hidden></div>
+
+      <div id="set-status" class="analysis-status" role="status" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <div><strong>書類を確かめています</strong><small id="set-status-text"></small></div>
+      </div>
+      <div id="set-error" class="alert danger" role="alert" hidden></div>
+      </div>
+
+      <div class="set-work">
+      <div class="drop-zone">
+        <div class="drop-brand" aria-hidden="true">__APP_BRAND__</div>
+        <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v2"/><path d="M5 19h12.5a2 2 0 0 0 1.9-1.4l1.8-5.3A1 1 0 0 0 20.3 11H8.2a2 2 0 0 0-1.9 1.4z"/></svg>
+        <strong>Wordファイルをドロップ</strong>
+      </div>
+      <div id="set-results" class="set-results" hidden>
+        <div class="set-result-heading">
+          <div><h3 id="set-overall">判定結果</h3></div>
+          <div id="set-summary" class="summary-pills" aria-label="判定別の件数"></div>
+          <div id="set-skipped" class="alert set-skipped" hidden></div>
+        </div>
+        <div id="set-checks" class="set-checks"></div>
+        <div id="set-table-wrap" class="set-table-wrap">
+          <h4 id="set-table-heading" class="set-table-heading">ケースレポートから読み取った内容</h4>
+          <table class="set-table" aria-labelledby="set-table-heading">
+            <thead><tr><th>症例</th><th>入院形態</th><th>申請日</th><th>診療開始日</th><th>指定医診察の立会い</th></tr></thead>
+            <tbody id="set-cases"></tbody>
+          </table>
+        </div>
+      </div>
+      </div>
+    </section>
+    <p class="set-release-note">ver __APP_VERSION__</p>
+
+  </main>
+
+  <div id="ai-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="ai-modal-title" tabindex="-1">AIに送る内容を確かめる</h3>
+        <button id="ai-modal-close" class="modal-close" type="button" aria-label="閉じる"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead modal-lead-quiet">マスキング済みのレポートの全文と評価基準をAIへ送ります。<span class="nobr">元のWordファイル名は送りません。</span></p>
+        <!-- 何をどこへ何回送るかの事実を上にまとめ、すべきことは表示のすぐ上に置く(docs/画面/ダイアログ.md) -->
+        <dl id="ai-modal-sizes" class="modal-sizes"></dl>
+        <!-- 太字は送るたびに確かめることだけにする。毎回同じ知らせ(何をどこへ送るか)と一度済ませれば終わる設定は補足の字にし、送るたびにすることだけを本文の字で残す(docs/画面/ダイアログ.md) -->
+        <!-- 確かめることを1行に独立させ、太字が行の途中で途切れないようにする(docs/画面/ダイアログ.md) -->
+        <p class="modal-lead modal-lines"><span>自動マスキングは完全な匿名化を保証しないため、<span class="nobr">利用者自身</span>の責任で送信してください。</span><span><strong><span class="nobr">氏名</span>・<span class="nobr">生年月日</span>・<span class="nobr">医療機関名</span>・<span class="nobr">学校名</span>・<span class="nobr">会社名</span>などが残っていないか確かめてください。</strong></span></p>
+        <p class="modal-lead modal-lead-quiet">送信する前に、<span class="nobr">ChatGPT の設定</span> → <span class="nobr">データコントロール</span> →<span class="nobr">「モデル改善に協力する」をオフ</span>にしてください。</p>
+        <!-- 確認欄は伏せ字の注意の帯の中、札の真下に置く。注意と同意を1つの枠にまとめ、「下にチェックして」と場所を言葉で案内しない
+             (帯の中身は app-ai.js の showAiModal が作り直し、最後に確認欄を付け直す。docs/画面/ダイアログ.md) -->
+        <div id="ai-modal-unsafe" class="alert warning" hidden>
+          <label id="ai-modal-ack-row" class="option-row" for="ai-modal-ack" hidden>
+            <input id="ai-modal-ack" type="checkbox">
+            <span><strong>上の表現を確認しました</strong><small>個人情報でないことを確かめたうえで送信します</small><small id="ai-modal-ack-error" class="option-error" role="alert" hidden>チェックしてから押してください。</small></span>
+          </label>
+        </div>
+        <!-- 表紙から患者の年齢を確かめられないときの帯。何を読めなかったかを言い、13歳以上だったことを確認欄で確かめてもらう。
+             帯の中身は app-ai.js の showAiModal が作り直し、最後に確認欄を付け直す(docs/画面/ダイアログ.md) -->
+        <div id="ai-modal-age" class="alert warning" hidden>
+          <label id="ai-modal-age-ack-row" class="option-row" for="ai-modal-age-ack">
+            <input id="ai-modal-age-ack" type="checkbox">
+            <span><strong>診療の期間に、患者は13歳以上でした</strong><small>表紙の⑥〜⑧-1の期間に、13歳未満の時期がないことを確かめたうえで送信します</small><small id="ai-modal-age-ack-error" class="option-error" role="alert" hidden>チェックしてから押してください。</small></span>
+          </label>
+        </div>
+        <!-- 解析できなかった項目の知らせは、送信を止める上の注意と分けて、確認欄の下に置く(確認欄の「上の表現」が伏せ字の注意を指すように) -->
+        <div id="ai-modal-parse" class="alert warning" hidden></div>
+        <!-- 送る中身は1つの箱にまとめる。上端に送る中身を変える設定と表示の断り書き、その下に送る文を置き、
+             設定が下の欄を変えることを形で示す(docs/画面/ダイアログ.md) -->
+        <div class="modal-send-box">
+          <div class="modal-send-head">
+            <!-- 生育・生活歴を送るかのスイッチ。切り替えると下の欄がすぐ変わる。
+                 言い方は「送る」にし、ふだんはオン(評価基準の画面の「AI添削に使う」と同じ形) -->
+            <div id="ai-modal-life" class="send-setting">
+              <button id="ai-modal-life-switch" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+              <label class="send-setting-label" for="ai-modal-life-switch">生育・生活歴を送る</label>
+              <span id="ai-modal-life-state" class="send-setting-state" aria-hidden="true">オン</span>
+            </div>
+            <div id="ai-modal-life-error" class="alert danger" role="alert" hidden></div>
+            <!-- 表示は確認しやすい形で、送る文そのものではない。絞ったときだけ、何を出しているかを欄の真上で言う -->
+            <p id="ai-modal-text-note" class="modal-text-note" hidden>関係法規欄は、記入した文とその設問だけを表示しています。</p>
+          </div>
+          <div id="ai-modal-text" class="modal-text" tabindex="0" role="region" aria-label="送るレポート"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="ai-modal-cancel" class="button neutral" type="button">やめる</button>
+        <button id="ai-modal-run" class="button primary" type="button">この内容でAI添削を実行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 画面を離れる前の確認。文言は app-dialogs.js の LEAVE_MODAL_TEXT(実行中/保存前で切り替える) -->
+  <div id="leave-modal" class="modal-overlay" role="alertdialog" aria-modal="true" aria-labelledby="leave-modal-title" aria-describedby="leave-modal-lead" hidden>
+    <div class="modal modal-compact">
+      <div class="modal-head">
+        <h3 id="leave-modal-title"></h3>
+      </div>
+      <div class="modal-body">
+        <p id="leave-modal-lead" class="modal-lead modal-lines"></p>
+      </div>
+      <div class="modal-foot">
+        <button id="leave-modal-go" class="button neutral" type="button"></button>
+        <button id="leave-modal-stay" class="button tonal" type="button">この画面に留まる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 別のファイルを読み込む前の確認。文言は app-dialogs.js の RELOAD_MODAL_TEXT(実行中/保存前で切り替える) -->
+  <div id="reload-modal" class="modal-overlay" role="alertdialog" aria-modal="true" aria-labelledby="reload-modal-title" aria-describedby="reload-modal-lead" hidden>
+    <div class="modal modal-compact">
+      <div class="modal-head">
+        <h3 id="reload-modal-title"></h3>
+      </div>
+      <div class="modal-body">
+        <p id="reload-modal-lead" class="modal-lead modal-lines"></p>
+        <p id="reload-modal-file" class="modal-file" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span id="reload-modal-filename"></span></p>
+      </div>
+      <div class="modal-foot">
+        <button id="reload-modal-go" class="button neutral" type="button"></button>
+        <button id="reload-modal-stay" class="button tonal" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ChatGPT のプランで初めてログインしたあとに一度だけ出す案内(docs/画面/ダイアログ.md)-->
+  <div id="siwc-welcome-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="siwc-welcome-title" aria-describedby="siwc-welcome-lead siwc-welcome-caution" hidden>
+    <div class="modal modal-notice">
+      <div class="modal-head">
+        <h3 id="siwc-welcome-title">ChatGPT のプランを使っています</h3>
+      </div>
+      <div class="modal-body">
+        <p id="siwc-welcome-lead" class="modal-lead modal-lines"></p>
+        <div id="siwc-welcome-caution" class="alert warning"><span class="sr-only">注意：</span><strong>使う前に、「モデル改善に協力する」をオフにしてください。</strong>ChatGPT の設定 → データコントロールにあります。</div>
+      </div>
+      <div class="modal-foot">
+        <button id="siwc-welcome-ok" class="button neutral" type="button">わかりました</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app-name.js" defer></script>
+  <script src="/auth.js" defer></script>
+  <script src="/presence.js" defer></script>
+  <script src="/help-tip.js" defer></script>
+  <script src="/text-match.js" defer></script>
+  <script src="/finding-merge.js" defer></script>
+  <script src="/app-state.js" defer></script>
+  <script src="/app-core.js" defer></script>
+  <script src="/app-findings.js" defer></script>
+  <script src="/app-skip.js" defer></script>
+  <script src="/app-set.js" defer></script>
+  <script src="/app-siwc.js" defer></script>
+  <script src="/app-ai.js" defer></script>
+  <script src="/app-dialogs.js" defer></script>
+  <script src="/app-export.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>
