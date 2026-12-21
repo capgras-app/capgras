@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="__APP_NAME__の評価基準を読み、独自の基準（追加ルール）を足す画面">
+  <meta name="description" content="__APP_NAME__の評価基準を確認し、独自の基準（追加ルール）を追加する画面">
   <title>評価基準｜__APP_NAME__</title>
   <link rel="icon" href="__APP_FAVICON__" sizes="16x16 32x32 48x48">
   <script src="/theme.js"></script>
@@ -55,7 +55,7 @@
         </div>
         <!-- 追加・編集・削除の結果は左、残りの文字数は右に出す。ルールが無いときは、結果の代わりに左へ「まだありません」を出す。何も出ないときも高さを取り、一覧を動かさない -->
         <div class="local-actions">
-          <p id="local-empty" class="local-empty" hidden>追加したルールはまだありません。</p>
+          <p id="local-empty" class="local-empty" hidden>追加ルールはまだありません。</p>
           <p id="local-text-message" class="local-message" aria-live="polite" hidden></p>
           <small id="local-text-help" hidden>残り<span id="local-text-remaining">200</span>文字</small>
         </div>
@@ -99,7 +99,7 @@
                保存される設定なので、表示を変えるだけの絞り込み(資料名の行の右端)とは行と部品の形で分ける(docs/画面/評価基準の画面.md)-->
           <div id="recommended-setting" class="recommended-setting" hidden>
             <button id="recommended-switch" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
-            <label class="recommended-label" for="recommended-switch">AI添削に使う</label>
+            <label class="recommended-label" for="recommended-switch">AI添削で使用する</label>
             <span id="recommended-state" class="recommended-state" aria-hidden="true">オン</span>
           </div>
 
@@ -107,7 +107,7 @@
         </div>
       </section>
     </section>
-    <p class="rubrics-attribution">出典：<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/seishinhokenshiteii.html" target="_blank" rel="noopener noreferrer">厚生労働省</a><span id="sources-checked-on" hidden></span>。本文の抜粋・図の切り出しは__APP_NAME__が行い、タグと補足を付けています。</p>
+    <p class="rubrics-attribution">出典：<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/seishinhokenshiteii.html" target="_blank" rel="noopener noreferrer">厚生労働省</a><span id="sources-checked-on" hidden></span>。資料の抜粋、図の切り出し、タグと補足の追加は、__APP_NAME__が行っています。</p>
   </main>
   <footer class="site-footer">
     <p class="release-note">ver __APP_VERSION__</p>

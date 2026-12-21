@@ -175,9 +175,9 @@ async function analyze(file) {
   updateStepButtons();
   // エラーの帯は、何が起きたか(見出し)と次にすることの2文にする
   if (isOldWordFile(file)) return showError(OLD_DOC_MESSAGE);
-  if (!file.name.toLowerCase().endsWith('.docx')) return showError('Wordファイル（.docx）ではありません。拡張子が .docx のケースレポートを選んでください。');
-  if (file.size > 20 * 1024 * 1024) return showError('ファイルが20MBを超えています。20MB以下のケースレポートを選んでください。');
-  elements.statusTitle.textContent = '記載チェックをしています';
+  if (!file.name.toLowerCase().endsWith('.docx')) return showError('このファイルはWordファイル（.docx）ではありません。拡張子が .docx のケースレポートを選択してください。');
+  if (file.size > 20 * 1024 * 1024) return showError('ファイルの大きさが20MBを超えています。20MB以下のケースレポートを選択してください。');
+  elements.statusTitle.textContent = '記載チェックを実行しています';
   elements.statusFile.textContent = file.name;
   const busy = beginBusy(elements.status);
   try {
@@ -188,7 +188,7 @@ async function analyze(file) {
       method: 'POST',
       headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
       body: bytes,
-    }, `${window.AppName.APP_NAME}を起動し直してから、もう一度選んでください。`);
+    }, `${window.AppName.APP_NAME}を起動し直して、ファイルをもう一度選択してください。`);
     const data = await response.json().catch(() => ({}));
     await busy.settle();
     if (!load.isCurrent()) return;
@@ -214,9 +214,9 @@ function selectedDigitRule() {
 // 数字の表記を変えたときに、読み込み済みのファイルの記載チェックだけをやり直す
 // (やり直している間だけ解析中の表示を出し、終わったら指摘一覧を入れ替える)。
 // 表記はAI添削に送らない設定なので、AIの結果はそのまま残し、記載チェックとの重なりだけ組み直す
-const DIGIT_RULE_CHANGED_NOTE = '数字の表記を変えたので、もう一度保存してください。';
+const DIGIT_RULE_CHANGED_NOTE = '数字の表記を変更したため、もう一度保存してください。';
 // やり直しに失敗したら表記の選択を元に戻すので、選び直してもらう
-const RECHECK_FAILED_MESSAGE = '記載チェックをやり直せませんでした。もう一度、数字の表記を選び直してください。';
+const RECHECK_FAILED_MESSAGE = '記載チェックをやり直せませんでした。数字の表記をもう一度選択してください。';
 async function recheckDigitRule() {
   // ファイルを読み込む前なら、次の読み込みで使うだけ
   if (!fileState.lastFile || !fileState.lastFileBytes) return;
@@ -238,7 +238,7 @@ async function recheckDigitRule() {
       method: 'POST',
       headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
       body: fileState.lastFileBytes,
-    }, `${window.AppName.APP_NAME}を起動し直してから、ファイルを読み込み直してください。`);
+    }, `${window.AppName.APP_NAME}を起動し直して、ファイルをもう一度選択してください。`);
     const data = await response.json().catch(() => ({}));
     await busy.settle();
     if (!isCurrent()) return;
@@ -294,14 +294,14 @@ function renderVersion(version) {
   elements.versionAlert.replaceChildren();
   if (version.known) return;
   const title = document.createElement('strong');
-  title.textContent = '様式の版を確かめてください';
+  title.textContent = '様式の版を確認してください';
   const found = Object.assign(document.createElement('span'), { className: 'alert-line' });
-  found.textContent = !version.value ? '表紙に様式の版の表記が見つかりませんでした。'
-    : version.value !== version.expected ? `表紙の様式の版が「${version.value}」で、対応している「${version.expected}」と違います。`
-    : '表紙の様式の版をはっきり読み取れませんでした。';
+  found.textContent = !version.value ? '表紙に様式の版の記載が見つかりませんでした。'
+    : version.value !== version.expected ? `表紙の様式の版「${version.value}」が、このアプリが対応する「${version.expected}」と一致しません。`
+    : '表紙の様式の版を正確に読み取れませんでした。';
   const why = Object.assign(document.createElement('span'), { className: 'alert-line' });
   // AI添削も同じ様式の読み取りの結果(項目の区切り・伏せ字にする欄)を使うので、両方の結果に関わる
-  why.textContent = `${version.expected}の様式でないと、記載チェックとAI添削の結果が正しくないことがあります。`;
+  why.textContent = `様式が${version.expected}でない場合、記載チェックとAI添削の結果が正しくないことがあります。`;
   elements.versionAlert.append(title, found, why);
 }
 
@@ -324,7 +324,7 @@ function renderUnparseable(allItems, findings = []) {
     list.append(tag);
   }
   const detail = document.createElement('span');
-  detail.textContent = '原文で確かめてください。これらの項目の指摘は不正確なことがあります。';
+  detail.textContent = '原文を確認してください。これらの項目についての指摘は、正確でないことがあります。';
   elements.parseAlert.append(title, list, detail);
 }
 
@@ -352,11 +352,11 @@ function renderCount(count) {
   // difference は「実測 − 記入」。記入した数が実測より多ければ +、少なければ − になるよう向きを反転して書く
   const missing = count.declared === null;
   elements.declaredCount.textContent = missing ? '' : chars(count.declared);
-  // 未記入は必須の指摘なので、範囲外と同じ赤い札(文字と印つき)で注意を引く
+  // 数がないのは必須の指摘なので、範囲外と同じ赤い札(文字と印つき)で注意を引く
   elements.declaredState.hidden = !missing;
   // eslint-disable-next-line no-restricted-syntax -- 決まった SVG の印(定数)だけを入れる
   elements.declaredState.innerHTML = missing ? ALERT_ICON : '';
-  if (missing) elements.declaredState.append('未記入');
+  if (missing) elements.declaredState.append('なし');
   // ずれは推奨の指摘と同じ黄の点と文字にする(一覧の重要度の書き方とそろえる)
   const differs = !missing && count.difference !== 0;
   elements.declaredDifference.hidden = !differs;

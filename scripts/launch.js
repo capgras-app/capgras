@@ -133,12 +133,12 @@ async function main(args = process.argv.slice(2), dependencies = {}) {
         : note.updated ? [heading(release ? `${release.trim()}に入れ替えました。` : `${appName()}を入れ替えました。`)]
         : [heading(`${appName()}をインストールしました。`), ...(release ? [{ text: release.trim(), color: 'muted' }] : [])]),
       // Mac はデスクトップ・スタートメニューの代わりに Spotlight で探す(インストール先の <アプリの名前>.app が見つかる)
-      ...(note.mac ? [`次からは、Spotlightで${appName()}と入力して`, '開きます。']
-        : note.shortcuts ? ['次からは、デスクトップかスタートメニューの', `${appName()} を開きます。`]
-        : [`次からは、次の場所の ${appName()} を開きます。`, require('node:path').dirname(programRoot)]),
-      'ダウンロードしたZIPと、展開したフォルダーは', '削除してかまいません。',
-      ...(note.mac ? ['使い方とアンインストールは、次の場所にあります。', require('node:path').dirname(programRoot)]
-        : note.shortcuts ? [`使い方は、スタートメニューの ${appName()} フォルダーの`, `${appName()}の使い方 から開けます。`] : []),
+      ...(note.mac ? [`次回からは、Spotlightで${appName()}と入力して`, '開いてください。']
+        : note.shortcuts ? ['次回からは、デスクトップかスタートメニューの', `${appName()} を開いてください。`]
+        : [`次回からは、次の場所の ${appName()} を開いてください。`, require('node:path').dirname(programRoot)]),
+      'ダウンロードしたZIPと展開したフォルダーは、', '削除してかまいません。',
+      ...(note.mac ? ['使い方とアンインストール用のファイルは、', '次の場所にあります。', require('node:path').dirname(programRoot)]
+        : note.shortcuts ? [`使い方は、スタートメニューの ${appName()}`, 'フォルダーにある', `${appName()}の使い方 から開けます。`] : []),
     ].map((item) => (typeof item === 'string' ? { text: item, color: 'ink' } : item)), 'primary');
   }
   // --prepare-ai(開発フォルダーで明示して準備するとき)は明示の準備。通常の起動でも、AI添削の準備がまだなら準備するかを聞く。
@@ -146,7 +146,7 @@ async function main(args = process.argv.slice(2), dependencies = {}) {
   const codexMode = require('../lib/ai/providers/siwc').useCodexCli(dependencies.env || process.env);
   const offered = !requested && codexMode && await (dependencies.aiSetupNeeded || require('../lib/launch/node-ai-setup').aiSetupNeeded)();
   if (requested || offered) {
-    if (offered) ui.line('  AI添削に使うCodexの準備ができていません。', 'primary');
+    if (offered) ui.line('  AI添削で使用するCodexの準備ができていません。', 'primary');
     const readline = require('node:readline/promises');
     const input = readline.createInterface({ input: process.stdin, output: process.stdout });
     try {
@@ -164,7 +164,7 @@ async function main(args = process.argv.slice(2), dependencies = {}) {
       // 赤は罫線と見出しだけ(起動の失敗の囲みと同じ)
       ui.notice([{ text: 'AI添削の準備ができませんでした。', color: 'danger' },
         ...[...String(error?.publicMessage || error?.message || error).split('\n'),
-          '記載チェックは使えます。', 'AI添削は、次に起動したときに準備し直せます。'].map((text) => ({ text, color: 'ink' }))], 'danger');
+          '記載チェックは使用できます。', 'AI添削は、次に起動したときに準備し直せます。'].map((text) => ({ text, color: 'ink' }))], 'danger');
     } finally { input.close(); }
   }
   // 動き始めたサーバーを知らせてもらい、起動後の思わぬ例外のときに止められるようにする
@@ -183,7 +183,7 @@ const STOP_WAIT_MS = 20 * 1000;
 // 後ろに隠れることがあるので、聞き直さずに進め、最後のキーも待たない(消せなかった所があるときだけ待つ)。
 // 同じ入口を使う「プログラムと機能」・winget も、利用者がアンインストールを選んだ操作なので同じに扱う(lib/launch/app-list.js)。
 async function uninstall(programRoot, installer, dependencies, cmdDir) {
-  if (!cmdDir) throw new Error('アンインストール用のファイルが古いバージョンです。\n新しいZIPでアップデートしてから、\nもう一度お試しください。');
+  if (!cmdDir) throw new Error('アンインストール用のファイルが古いバージョンです。\n新しいZIPでアップデートしてから、\nもう一度アンインストールしてください。');
   if (!installer.isInstalledRoot(programRoot)) throw new Error(`インストールした${appName()}のフォルダーから開いてください。`);
   // 消す場所(CMDの場所)の確認は、聞く前に済ませる
   installer.assertUninstallDir(programRoot, cmdDir);
@@ -212,7 +212,7 @@ async function uninstall(programRoot, installer, dependencies, cmdDir) {
     if (stillRunning || await portOccupied(DEFAULT_PORT)
       || (dependencies.mac && installer.runningPids?.(programRoot).length)) {
       // 画面を閉じればアプリも終わるので、閉じるものは画面だけを示す(見出しにアプリ名があるので文では繰り返さない)
-      throw Object.assign(new Error(`${appName()}が動いています。\n開いている画面を閉じてから、\nもう一度お試しください。`),
+      throw Object.assign(new Error(`${appName()}が動いています。\n開いている画面を閉じてから、\nもう一度アンインストールしてください。`),
         { reportHint: installer.restartHint?.(dependencies.mac ? 'darwin' : 'win32') });
     }
     const readline = require('node:readline/promises');
@@ -222,12 +222,12 @@ async function uninstall(programRoot, installer, dependencies, cmdDir) {
     ui.line(`  ${appName()}をアンインストールします。`);
     // 医局版の ChatGPT のログインは Codex が持ち(~/.codex)、アプリの外なので消さない。消えると読める文にしない
     const ikyoku = dependencies.edition === 'ikyoku';
-    ui.line(ikyoku ? '  作った追加ルールも、削除します。' : '  作った追加ルールとログイン情報も、削除します。');
-    if (ikyoku) ui.line('  Codexのログイン情報は、削除しません。', 'muted');
+    ui.line(ikyoku ? '  追加ルールとAI添削の設定も削除します。' : '  追加ルールとAI添削の設定、ログイン情報も削除します。');
+    if (ikyoku) ui.line('  ChatGPTのログイン情報は削除しません。', 'muted');
     if (!dependencies.fromAppList && !/^y$/i.test((await input.question('  アンインストールしますか？ [y/N] ')).trim())) {
-      ui.line('  アンインストールしませんでした。');
+      ui.line('  アンインストールを中止しました。');
       // Mac のターミナルは処理が終わっても窓を閉じないので、キーを待たず、閉じてよいことだけを出す
-      if (dependencies.mac) ui.line('  この窓は閉じてかまいません。', 'muted');
+      if (dependencies.mac) ui.line('  このウィンドウは閉じてかまいません。', 'muted');
       else await input.question('  Enterキーを押すと閉じます。');
       process.exitCode = 1;
       return { uninstalled: false };
@@ -250,12 +250,13 @@ async function uninstall(programRoot, installer, dependencies, cmdDir) {
     try { await siwc?.logout(); } catch { /* 取り消せなくても、下でファイルを消す */ }
     let data;
     try { data = installer.removeUserData(); } catch { data = null; }
-    const what = ikyoku ? '追加ルール' : '追加ルールとログイン情報';
-    if (!data) ui.line(`  ${what}を削除できませんでした。`, 'warning');
-    else if (data.removed) ui.line(`  ${what}を削除しました。`);
+    const what = ikyoku ? '追加ルールとAI添削の設定' : '追加ルールとAI添削の設定、ログイン情報';
+    if (!data) (ikyoku ? [`${what}を削除できませんでした。`] : [`${what}を`, '削除できませんでした。']).forEach((text) => ui.line(`  ${text}`, 'warning'));
+    // 一部でも残ったときは、消えたと読めないよう、下で残った場所だけを伝える
+    else if (data.removed && !data.failed.length) ui.line(`  ${what}を削除しました。`);
     if (data?.failed.length) {
       ui.line('  次の場所を削除できませんでした。', 'warning');
-      ui.line('  最後まで進めてから、手で削除してください。', 'warning');
+      ui.line('  アンインストールが終わってから、手で削除してください。', 'warning');
       for (const dir of data.failed) ui.line(`  ${dir}`, 'muted');
     }
     // Mac のターミナルは処理が終わっても窓を閉じないので「閉じます」と言わない
@@ -304,7 +305,7 @@ function reportError(error, platform = process.platform) {
     ...String(error?.publicMessage || error?.message || error).split('\n').map((text) => ({ text, color: 'ink' })),
     ...(error?.reportHint ? [{ text: error.reportHint, color: 'muted' }] : []),
   ], 'danger');
-  ui.line(platform === 'darwin' ? '  この窓は閉じてかまいません。' : '  何かキーを押すと閉じます。', 'muted');
+  ui.line(platform === 'darwin' ? '  このウィンドウは閉じてかまいません。' : '  何かキーを押すと閉じます。', 'muted');
   process.exitCode = REPORTED_EXIT_CODE;
 }
 

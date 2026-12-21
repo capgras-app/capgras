@@ -1,9 +1,9 @@
 {
   "name": "capgras",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "license": "Apache-2.0",
-  "description": "精神保健指定医ケースレポートを提出前に点検・添削するアプリ",
+  "description": "精神保健指定医のケースレポートを提出前に点検・添削するアプリ",
   "scripts": {
     "start": "node scripts/with-runtime.js app/server.js"
   },

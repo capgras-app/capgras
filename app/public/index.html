@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="精神保健指定医ケースレポートを提出前に点検・添削するアプリ">
+  <meta name="description" content="精神保健指定医のケースレポートを提出前に点検・添削するアプリ">
   <title>__APP_NAME__</title>
   <link rel="icon" href="__APP_FAVICON__" sizes="16x16 32x32 48x48">
   <script src="/theme.js"></script>
@@ -49,7 +49,7 @@
         <div class="step-heading">
           <span id="step1-number" class="step-number" aria-hidden="true">1</span>
           <h2 id="step1-title">記載チェック<span id="step1-state" class="sr-only">（現在の手順）</span></h2>
-          <span class="help-tip privacy-chip tip-over-header"><button class="help-tip-badge" type="button" aria-describedby="local-only-help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="sr-only">PC内で完結</span></button><span id="local-only-help" class="help-tip-text" role="tooltip">ファイルや患者情報を外部へ送信せず、元のファイルも書き換えません</span></span>
+          <span class="help-tip privacy-chip tip-over-header"><button class="help-tip-badge" type="button" aria-describedby="local-only-help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="sr-only">PC内で完結</span></button><span id="local-only-help" class="help-tip-text" role="tooltip">ファイルや患者情報を外部に送信せず、元のファイルも書き換えません</span></span>
         </div>
 
         <input id="file-input" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
@@ -63,7 +63,7 @@
 
         <div id="analysis-status" class="analysis-status" role="status" aria-live="polite" hidden>
           <span class="spinner" aria-hidden="true"></span>
-          <div><strong id="status-title">記載チェックをしています</strong><small id="status-file"></small></div>
+          <div><strong id="status-title">記載チェックを実行しています</strong><small id="status-file"></small></div>
         </div>
         <div id="error-panel" class="alert danger" role="alert" hidden></div>
 
@@ -73,14 +73,14 @@
         <div class="step-heading">
           <span id="step2-number" class="step-number" aria-hidden="true">2</span>
           <h2 id="step2-title" tabindex="-1">AI添削<span id="step2-state" class="sr-only">（まだ添削できません）</span></h2>
-          <span class="help-tip privacy-chip send-chip"><button class="help-tip-badge" type="button" aria-describedby="send-help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"/><path d="m9 15 3-3 3 3"/><path d="M12 12v9"/></svg><span class="sr-only">外部AIへ送信</span></button><span class="help-tip-text" role="tooltip"><span id="send-help" class="tip-line">マスキング済みの内容をOpenAIへ送信します</span></span></span>
+          <span class="help-tip privacy-chip send-chip"><button class="help-tip-badge" type="button" aria-describedby="send-help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"/><path d="m9 15 3-3 3 3"/><path d="M12 12v9"/></svg><span class="sr-only">外部AIに送信</span></button><span class="help-tip-text" role="tooltip"><span id="send-help" class="tip-line">マスキング済みの内容をOpenAIに送信します</span></span></span>
         </div>
         <!-- Sign in with ChatGPT のログイン(開発中。サーバーが有効にしたときだけ app-siwc.js が出す。docs/画面/構成と部品.md「手順カード」) -->
         <div id="siwc-panel" class="siwc-panel" hidden>
           <p id="siwc-state" class="siwc-state"></p>
           <button id="siwc-login" class="button chatgpt full" type="button" hidden>Continue with ChatGPT</button>
-          <small id="siwc-login-note" class="phase-note" hidden><span class="note-line">続ける前に、<a id="siwc-privacy-link" class="siwc-note-link" href="#single-privacy-notice">取り扱いの注意</a>を読んでください。</span></small>
-          <small id="siwc-cancel-note" class="siwc-cancel-note" hidden>ページを閉じたときは、「やめる」からやり直せます。</small>
+          <small id="siwc-login-note" class="phase-note" hidden><span class="note-line">先に進む前に、<a id="siwc-privacy-link" class="siwc-note-link" href="#single-privacy-notice">取り扱いの注意</a>を読んでください。</span></small>
+          <small id="siwc-cancel-note" class="siwc-cancel-note" hidden>ログインページを閉じてしまった場合は、「やめる」を押すとやり直せます。</small>
           <button id="siwc-cancel" class="button secondary compact" type="button" hidden>やめる</button>
         </div>
         <div id="ai-run-row" class="ai-run-row">
@@ -105,7 +105,7 @@
         <small id="export-note" class="phase-note"></small>
         <button id="export-download" class="button secondary full" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg>ダウンロードで保存</button>
         <!-- 保存の注意は、押す操作を妨げないよう保存のボタンの下に灰色の小さな文字で置く(docs/DESIGN.md 第10節) -->
-        <p id="export-disclaimer" class="export-disclaimer">元のコメントは今回の指摘に置き換わります。</p>
+        <p id="export-disclaimer" class="export-disclaimer">すでに付いているWordコメントは、今回の指摘に置き換わります。</p>
       </section>
       </div>
         <details id="single-privacy-notice" class="privacy-notice privacy-details">
@@ -114,20 +114,20 @@
             <div class="privacy-items">
               <section class="privacy-item">
                 <h4 class="with-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"/><path d="m9 15 3-3 3 3"/><path d="M12 12v9"/></svg>外部への送信</h4>
-                <p>記載チェックはこのPC内で完結し、ファイルや患者情報を外部へ送信しません。</p>
-                <p id="privacy-send-text">AI添削では、利用者が実行したときにのみ、マスキング済みの内容をOpenAIへ送信します。</p>
-                <p class="privacy-action">マスキングした内容でも、外部へ送ってよいかを、所属する施設の規程で確かめてください。</p>
+                <p>記載チェックはこのPC内で行い、ファイルや患者情報を外部に送信しません。</p>
+                <p id="privacy-send-text">利用者がAI添削を実行したときに限り、マスキング済みの内容をOpenAIに送信します。</p>
+                <p class="privacy-action">マスキングした内容でも、外部に送信してよいかを所属施設の規程で確認してください。</p>
               </section>
               <section class="privacy-item">
                 <h4 class="with-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.6 9.6 0 0 1 12 6c5 0 8.5 4.2 9.5 6-.5.9-1.6 2.5-3.2 3.8M6.3 7.6C4.4 8.9 3.1 10.8 2.5 12c1 1.8 4.5 6 9.5 6 1.6 0 3-.4 4.2-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>マスキングの限界</h4>
-                <p>レポートの個人情報を自動でマスキングしますが、すべての個人情報を確実に検出できるとは限りません。</p>
-                <p class="privacy-action">AIにレポートを送る際は、送信前のプレビューを確かめ、利用者自身の責任で送ってください。</p>
+                <p>患者のイニシャルや日付などを自動でマスキングしますが、すべての個人情報を確実に検出できるとは限りません。</p>
+                <p class="privacy-action">AIに送信する前にプレビューを確認し、ご自身の責任で送信してください。</p>
               </section>
               <section class="privacy-item">
                 <h4 class="with-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke-width="3" stroke-dasharray="3.34 3.34" stroke-linecap="butt"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.5"/></svg>AIアカウントの学習設定</h4>
-                <p class="privacy-action">AI添削を使う前に、学習に使われない設定にしてください。</p>
-                <p>ChatGPT の設定 → データコントロール →<wbr><span class="keep-together">「モデル改善に協力する」をオフにします。</span></p>
-                <p>オフにしても、送った内容がOpenAIに一定期間残ることがあります。</p>
+                <p class="privacy-action">AI添削の前に、送信内容がAIの学習に使用されないように設定してください。</p>
+                <p>ChatGPTの設定の「データコントロール」で、<wbr><span class="keep-together">「モデル改善に協力する」をオフにしてください。</span></p>
+                <p>オフにしても、送信した内容がOpenAIに一定期間残ることがあります。</p>
               </section>
             </div>
           </div>
@@ -160,7 +160,7 @@
             <div class="count-card-title"><span>本文の文字数</span></div>
             <div class="count-value"><strong id="actual-count">—</strong><span>字</span><small id="count-range-note"></small><span id="count-range-state" class="range-badge ng" hidden></span></div>
             <div class="gauge" aria-hidden="true"><span id="gauge-range"></span><i id="gauge-marker"></i></div>
-            <p class="count-note declared-line">文字数欄の記入：<span id="declared-count"></span><span id="declared-state" class="range-badge ng" hidden></span><span id="declared-difference" class="declared-difference" hidden></span></p>
+            <p class="count-note declared-line">文字数欄の記載：<span id="declared-count"></span><span id="declared-state" class="range-badge ng" hidden></span><span id="declared-difference" class="declared-difference" hidden></span></p>
           </article>
         </div>
 
@@ -168,7 +168,7 @@
           <div><h3 id="local-findings-title" tabindex="-1">記載チェックの指摘<span id="finding-total" class="heading-count"></span></h3></div>
           <div id="finding-summary" class="summary-pills" aria-label="重要度別の件数"></div>
         </div>
-        <p id="skip-explanation" class="sr-only">スキップした指摘は、保存するWordのコメントに含めません。</p>
+        <p id="skip-explanation" class="sr-only">スキップした指摘は、保存するWordのコメントに含まれません。</p>
         <div id="findings-list" class="findings-list"></div>
       </div>
       <div id="ai-results" class="ai-results" hidden>
@@ -179,11 +179,11 @@
         </div>
         <div id="ai-pass-notice" class="alert warning" role="alert" hidden></div>
         <!-- 右列は幅が狭いので、語句の途中で改行しないよう .nobr のかたまりの間(<wbr>)でだけ折り返す -->
-        <p class="ai-disclaimer"><span class="nobr">AIの指摘は</span><wbr><strong class="nobr">参考意見</strong><span class="nobr">です。</span><wbr><span class="nobr">一次資料で</span><wbr><span class="nobr">確かめてください。</span><br><span class="nobr">氏名・日付などは</span><wbr><span class="nobr">マスキングして</span><wbr><span class="nobr">AIに送り、</span><wbr><span class="nobr">指摘の中では</span><wbr><span class="nobr">元に戻して</span><wbr><span class="nobr">表示しています。</span></p>
+        <p class="ai-disclaimer"><span class="nobr">AIの指摘は</span><wbr><strong class="nobr">参考意見</strong><span class="nobr">です。</span><wbr><span class="nobr">内容は</span><wbr><span class="nobr">一次資料で</span><wbr><span class="nobr">確認してください。</span><br><span class="nobr">マスキングして</span><wbr><span class="nobr">送信した</span><wbr><span class="nobr">氏名や日付などは、</span><wbr><span class="nobr">指摘の中では</span><wbr><span class="nobr">元に戻して</span><wbr><span class="nobr">表示しています。</span></p>
         <div id="ai-findings-list" class="findings-list"></div>
         <details id="ai-not-assessable" class="not-assessable" hidden>
           <summary id="ai-not-assessable-summary"></summary>
-          <p class="not-assessable-lead">指摘ではありません。<br>原本やカルテで確かめてください。</p>
+          <p class="not-assessable-lead">これらは指摘ではありません。<br>原本や診療録で確認してください。</p>
           <ul id="ai-not-assessable-list"></ul>
         </details>
       </div>
@@ -201,21 +201,20 @@
         <div>
           <div class="set-title-row">
             <h2 id="set-title">要件の確認</h2>
-            <span class="help-tip privacy-chip tip-over-header"><button class="help-tip-badge" type="button" aria-describedby="set-local-only-help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="sr-only">PC内で完結</span></button><span id="set-local-only-help" class="help-tip-text" role="tooltip">ファイルや患者情報を外部へ送信せず、元のファイルも書き換えません</span></span>
+            <span class="help-tip privacy-chip tip-over-header"><button class="help-tip-badge" type="button" aria-describedby="set-local-only-help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="sr-only">PC内で完結</span></button><span id="set-local-only-help" class="help-tip-text" role="tooltip">ファイルや患者情報を外部に送信せず、元のファイルも書き換えません</span></span>
           </div>
-          <p>症例の組み合わせが、申請の要件に合うか確かめます。</p>
         </div>
       </div>
 
       <input id="set-file-input" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
       <button id="set-file-button" class="button primary set-file-button" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span id="set-file-button-label">ファイルを追加</span></button>
 
-      <ul id="set-slots" class="set-slots" aria-label="確かめる書類"></ul>
+      <ul id="set-slots" class="set-slots" aria-label="確認する書類"></ul>
       <div id="set-notice" class="set-notice" role="status" hidden></div>
 
       <div id="set-status" class="analysis-status" role="status" aria-live="polite" hidden>
         <span class="spinner" aria-hidden="true"></span>
-        <div><strong>書類を確かめています</strong><small id="set-status-text"></small></div>
+        <div><strong>書類を確認しています</strong><small id="set-status-text"></small></div>
       </div>
       <div id="set-error" class="alert danger" role="alert" hidden></div>
       </div>
@@ -250,23 +249,23 @@
   <div id="ai-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title" hidden>
     <div class="modal">
       <div class="modal-head">
-        <h3 id="ai-modal-title" tabindex="-1">AIに送る内容を確かめる</h3>
+        <h3 id="ai-modal-title" tabindex="-1">AIに送信する内容の確認</h3>
         <button id="ai-modal-close" class="modal-close" type="button" aria-label="閉じる"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="modal-body">
-        <p class="modal-lead modal-lead-quiet">マスキング済みのレポートの全文と評価基準をAIへ送ります。<span class="nobr">元のWordファイル名は送りません。</span></p>
+        <p class="modal-lead modal-lead-quiet"><span id="ai-modal-what">マスキング済みのレポートの全文と評価基準をAIに送信します。</span><span class="nobr">元のWordファイル名は送信しません。</span></p>
         <!-- 何をどこへ何回送るかの事実を上にまとめ、すべきことは表示のすぐ上に置く(docs/画面/ダイアログ.md) -->
         <dl id="ai-modal-sizes" class="modal-sizes"></dl>
         <!-- 太字は送るたびに確かめることだけにする。毎回同じ知らせ(何をどこへ送るか)と一度済ませれば終わる設定は補足の字にし、送るたびにすることだけを本文の字で残す(docs/画面/ダイアログ.md) -->
         <!-- 確かめることを1行に独立させ、太字が行の途中で途切れないようにする(docs/画面/ダイアログ.md) -->
-        <p class="modal-lead modal-lines"><span>自動マスキングは完全な匿名化を保証しないため、<span class="nobr">利用者自身</span>の責任で送信してください。</span><span><strong><span class="nobr">氏名</span>・<span class="nobr">生年月日</span>・<span class="nobr">医療機関名</span>・<span class="nobr">学校名</span>・<span class="nobr">会社名</span>などが残っていないか確かめてください。</strong></span></p>
-        <p class="modal-lead modal-lead-quiet">送信する前に、<span class="nobr">ChatGPT の設定</span> → <span class="nobr">データコントロール</span> →<span class="nobr">「モデル改善に協力する」をオフ</span>にしてください。</p>
+        <p class="modal-lead modal-lines"><span>自動のマスキングは完全な匿名化を保証するものではないため、<span class="nobr">ご自身の責任で</span>送信してください。</span><span><strong><span class="nobr">氏名</span>・<span class="nobr">生年月日</span>・<span class="nobr">医療機関名</span>・<span class="nobr">学校名</span>・<span class="nobr">会社名</span>などが残っていないことを確認してください。</strong></span></p>
+        <p class="modal-lead modal-lead-quiet">送信する前に、<span class="nobr">ChatGPTの設定</span>の<span class="nobr">「データコントロール」</span>で<span class="nobr">「モデル改善に協力する」</span>をオフにしてください。</p>
         <!-- 確認欄は伏せ字の注意の帯の中、札の真下に置く。注意と同意を1つの枠にまとめ、「下にチェックして」と場所を言葉で案内しない
              (帯の中身は app-ai.js の showAiModal が作り直し、最後に確認欄を付け直す。docs/画面/ダイアログ.md) -->
         <div id="ai-modal-unsafe" class="alert warning" hidden>
           <label id="ai-modal-ack-row" class="option-row" for="ai-modal-ack" hidden>
             <input id="ai-modal-ack" type="checkbox">
-            <span><strong>上の表現を確認しました</strong><small>個人情報でないことを確かめたうえで送信します</small><small id="ai-modal-ack-error" class="option-error" role="alert" hidden>チェックしてから押してください。</small></span>
+            <span><strong>上の表現を確認しました</strong><small>個人情報でないことを確認したうえで送信します</small><small id="ai-modal-ack-error" class="option-error" role="alert" hidden>先にチェックを入れてください。</small></span>
           </label>
         </div>
         <!-- 表紙から患者の年齢を確かめられないときの帯。何を読めなかったかを言い、13歳以上だったことを確認欄で確かめてもらう。
@@ -274,7 +273,7 @@
         <div id="ai-modal-age" class="alert warning" hidden>
           <label id="ai-modal-age-ack-row" class="option-row" for="ai-modal-age-ack">
             <input id="ai-modal-age-ack" type="checkbox">
-            <span><strong>診療の期間に、患者は13歳以上でした</strong><small>表紙の⑥〜⑧-1の期間に、13歳未満の時期がないことを確かめたうえで送信します</small><small id="ai-modal-age-ack-error" class="option-error" role="alert" hidden>チェックしてから押してください。</small></span>
+            <span><strong>診療期間中、患者は13歳以上でした</strong><small>表紙の⑥〜⑧-1の期間に13歳未満の時期がないことを確認したうえで送信します</small><small id="ai-modal-age-ack-error" class="option-error" role="alert" hidden>先にチェックを入れてください。</small></span>
           </label>
         </div>
         <!-- 解析できなかった項目の知らせは、送信を止める上の注意と分けて、確認欄の下に置く(確認欄の「上の表現」が伏せ字の注意を指すように) -->
@@ -284,17 +283,17 @@
         <div class="modal-send-box">
           <div class="modal-send-head">
             <!-- 生育・生活歴を送るかのスイッチ。切り替えると下の欄がすぐ変わる。
-                 言い方は「送る」にし、ふだんはオン(評価基準の画面の「AI添削に使う」と同じ形) -->
+                 言い方は「送信する」にし、ふだんはオン(評価基準の画面の「AI添削で使用する」と同じ形) -->
             <div id="ai-modal-life" class="send-setting">
               <button id="ai-modal-life-switch" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
-              <label class="send-setting-label" for="ai-modal-life-switch">生育・生活歴を送る</label>
+              <label class="send-setting-label" for="ai-modal-life-switch">生育・生活歴を送信する</label>
               <span id="ai-modal-life-state" class="send-setting-state" aria-hidden="true">オン</span>
             </div>
             <div id="ai-modal-life-error" class="alert danger" role="alert" hidden></div>
             <!-- 表示は確認しやすい形で、送る文そのものではない。絞ったときだけ、何を出しているかを欄の真上で言う -->
-            <p id="ai-modal-text-note" class="modal-text-note" hidden>関係法規欄は、記入した文とその設問だけを表示しています。</p>
+            <p id="ai-modal-text-note" class="modal-text-note" hidden>関係法規欄は、記載した文とその設問だけを表示しています。</p>
           </div>
-          <div id="ai-modal-text" class="modal-text" tabindex="0" role="region" aria-label="送るレポート"></div>
+          <div id="ai-modal-text" class="modal-text" tabindex="0" role="region" aria-label="送信するレポート"></div>
         </div>
       </div>
       <div class="modal-foot">
@@ -341,11 +340,11 @@
   <div id="siwc-welcome-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="siwc-welcome-title" aria-describedby="siwc-welcome-lead siwc-welcome-caution" hidden>
     <div class="modal modal-notice">
       <div class="modal-head">
-        <h3 id="siwc-welcome-title">ChatGPT のプランを使っています</h3>
+        <h3 id="siwc-welcome-title">ChatGPTのプランを使用しています</h3>
       </div>
       <div class="modal-body">
         <p id="siwc-welcome-lead" class="modal-lead modal-lines"></p>
-        <div id="siwc-welcome-caution" class="alert warning"><span class="sr-only">注意：</span><strong>使う前に、「モデル改善に協力する」をオフにしてください。</strong>ChatGPT の設定 → データコントロールにあります。</div>
+        <div id="siwc-welcome-caution" class="alert warning"><span class="sr-only">注意：</span><strong>AI添削を使用する前に、<br>「モデル改善に協力する」をオフにしてください。</strong>ChatGPTの設定の「データコントロール」にあります。</div>
       </div>
       <div class="modal-foot">
         <button id="siwc-welcome-ok" class="button neutral" type="button">わかりました</button>

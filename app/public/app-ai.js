@@ -73,7 +73,7 @@ async function openAiPreview() {
     }, AI_CONNECTION_NEXT_STEP);
     const data = await response.json();
     if (!isCurrent()) return;
-    if (!response.ok) throw userError(data.error || 'プレビューを作れませんでした。');
+    if (!response.ok) throw userError(data.error || '送信内容のプレビューを作成できませんでした。');
     if (openDialog()) return;
     aiPreviewUseRecommended = data.useRecommended !== false;
     aiPreviewSendLifeHistory = data.sendLifeHistory !== false;
@@ -85,7 +85,7 @@ async function openAiPreview() {
     }
     showAiModal(data);
   } catch (error) {
-    if (isCurrent()) showAiError(userErrorMessage(error, 'プレビューを作れませんでした。'));
+    if (isCurrent()) showAiError(userErrorMessage(error, '送信内容のプレビューを作成できませんでした。'));
   } finally {
     // 古い準備は、あとから始めた準備の「準備しています…」とボタンの状態を変えない
     if (isLatest()) {
@@ -187,7 +187,7 @@ function renderLifeHistorySwitch() {
 }
 
 // AI添削の通信がつながらないときの次にすること。起動し直すと新しい画面が開き、読み込んだファイルは残らないため
-const AI_CONNECTION_NEXT_STEP = `${window.AppName.APP_NAME}を起動し直してから、ファイルを読み込み直してください。`;
+const AI_CONNECTION_NEXT_STEP = `${window.AppName.APP_NAME}を起動し直して、ファイルをもう一度選択してください。`;
 
 function showLifeHistoryError(message) {
   if (message) setAlertText(elements.aiModalLifeError, message);
@@ -225,7 +225,7 @@ async function toggleLifeHistory() {
     const data = await response.json();
     // 作り直す間に窓を閉じたら、窓を開き直さない(閉じたあとに開くと、閉じた操作が効かなかったように見える)
     if (!isCurrent() || elements.aiModal.hidden) return;
-    if (!response.ok) throw userError(data.error || 'プレビューを作れませんでした。');
+    if (!response.ok) throw userError(data.error || '送信内容のプレビューを作成できませんでした。');
     aiPreviewUseRecommended = data.useRecommended !== false;
     aiPreviewSendLifeHistory = data.sendLifeHistory !== false;
     aiPreviewLifeHistoryError = data.lifeHistoryError || null;
@@ -238,7 +238,7 @@ async function toggleLifeHistory() {
       showLifeHistoryError(userErrorMessage(error, '設定を保存できませんでした。'));
     } else {
       closeAiModal();
-      showAiError(userErrorMessage(error, 'プレビューを作れませんでした。'));
+      showAiError(userErrorMessage(error, '送信内容のプレビューを作成できませんでした。'));
     }
   } finally {
     lifeSettingBusy = false;
@@ -248,11 +248,17 @@ async function toggleLifeHistory() {
   }
 }
 
+// 1つ目の説明の、何を送るかの文。節の範囲を決められないとき(aiPreviewLifeHistoryError)は、下の欄に生活歴を含む文が出て
+// 実行も止まるので、除くとは言わない(上の文と下の欄が食い違うため)
+const AI_SEND_WHAT_FULL = 'マスキング済みのレポートの全文と評価基準をAIに送信します。';
+const AI_SEND_WHAT_WITHOUT_LIFE = 'マスキング済みのレポート（【生育・生活歴】の節を除く）と評価基準をAIに送信します。';
+
 function showAiModal(data, { refresh = false } = {}) {
+  elements.aiModalWhat.textContent = !aiPreviewSendLifeHistory && !aiPreviewLifeHistoryError ? AI_SEND_WHAT_WITHOUT_LIFE : AI_SEND_WHAT_FULL;
   aiSafe = data.safe !== false;
   // 送るときにサーバーが確認を求め直したとき(needs_confirmation)も、同じ表示と年齢の確認欄で開き直せるよう残す
   shownPreview = { previewText: data.previewText, previewParts: data.previewParts, legalSummarized: data.legalSummarized, reportText: data.reportText, ageCheck: data.ageCheck ?? null };
-  // 表示は確認しやすい形(関係法規欄は記入した文だけ)。送る文は全文のままなので、そのときは欄の上で断る
+  // 表示は確認しやすい形(関係法規欄は記載した文だけ)。送る文は全文のままなので、そのときは欄の上で断る
   renderPreviewText(data);
   if (elements.aiModalTextNote) elements.aiModalTextNote.hidden = !(data.previewText && data.legalSummarized === true);
   const passes = Array.isArray(data.sizes?.passes) ? data.sizes.passes : [];
@@ -265,7 +271,7 @@ function showAiModal(data, { refresh = false } = {}) {
   elements.aiModalUnsafe.replaceChildren();
   if (unresolved.length) {
     const title = document.createElement('strong');
-    title.textContent = `マスキングできていないかもしれない表現が${unresolved.length}件あります`;
+    title.textContent = `マスキングできていない可能性のある表現が${unresolved.length}件あります`;
     // 確かめる表現は押せない札にして1行に並べ、何を確かめるのかを指示の文と分けて見せる
     const terms = document.createElement('span');
     terms.className = 'term-chips';
@@ -293,7 +299,7 @@ function showAiModal(data, { refresh = false } = {}) {
       parts.push(list);
     }
     const noteDetail = Object.assign(document.createElement('span'), { className: 'alert-line' });
-    noteDetail.textContent = 'このまま送信できますが、これらの項目の指摘は不正確なことがあります。';
+    noteDetail.textContent = 'このまま送信できますが、これらの項目についての指摘は正確でないことがあります。';
     parts.push(noteDetail);
     elements.aiModalParse.append(...parts);
   }
@@ -303,7 +309,7 @@ function showAiModal(data, { refresh = false } = {}) {
   elements.aiModalAge.replaceChildren();
   if (aiAgeUnknown) {
     const ageTitle = document.createElement('strong');
-    ageTitle.textContent = '表紙から患者の年齢を確かめられません';
+    ageTitle.textContent = '表紙から患者の年齢を確認できません';
     const ageLine = Object.assign(document.createElement('span'), { className: 'alert-line' });
     ageLine.textContent = siwcAgeReason(data.ageCheck.reason);
     elements.aiModalAge.append(ageTitle, ageLine, elements.aiModalAgeAckRow);
@@ -356,7 +362,7 @@ function formatElapsed(ms) {
 const AI_LONG_WAIT_MS = 10 * 60 * 1000;
 const AI_WAIT_NOTES = {
   normal: ['10分ほど', 'かかることがあります。', '画面を閉じずに', 'お待ちください。'],
-  long: ['いつもより', '時間がかかっています。', '15分たつと', '自動で止まります。'],
+  long: ['通常より時間がかかっています。', '開始から15分で自動的に停止します。'],
 };
 function setAiWaitNote(kind) {
   const note = elements.aiWaitNote;
@@ -587,7 +593,7 @@ function renderAiPassNotice(failedPasses) {
   }
   elements.aiPassNotice.replaceChildren();
   const title = document.createElement('strong');
-  title.textContent = '一部の添削のみ完了しています';
+  title.textContent = '添削の一部だけが完了しました';
   // 1行目に何が起きたか、2行目に下の指摘がどの回の分か、その下にボタン(手順②のエラーと同じ形)。
   // 帯は片方の回だけ失敗したときに出るので、出ている指摘に抜けがあることを、終わった回の名前で伝える
   const happened = Object.assign(document.createElement('span'), { className: 'alert-line' });
@@ -596,17 +602,17 @@ function renderAiPassNotice(failedPasses) {
   const names = quote(failedPasses);
   const done = quote(AI_PASS_PLAN.filter((pass) => !failedPasses.some((failed) => failed.id === pass.id)));
   const reasons = [...new Set(failedPasses.map((pass) => aiErrorMessage(pass.code, pass.provider, pass.error)))];
-  // 利用枠切れの回があれば、すぐに再実行しても失敗するので、枠が戻ってからと添える
+  // 利用枠切れの回があれば、すぐにもう一度実行しても失敗するので、次にすること(両方の回が失敗したときと同じ文)を添える
   const limited = failedPasses.filter((pass) => pass.code === 'USAGE_LIMIT');
-  const limitTime = limited.map((pass) => pass.retryAt).find((value) => /^\d{1,2}:\d{2}$/.test(String(value || '')));
-  const wait = limited.length ? (limitTime ? `${limitTime}ごろに枠が戻ってから再実行してください。` : '利用枠が戻ってから再実行してください。') : '';
-  happened.textContent = `${names}の添削ができませんでした。${reasons.join('')}`;
-  next.textContent = `下の指摘は${done}の分だけです。${wait}`;
+  const limitRetryAt = limited.map((pass) => pass.retryAt).find((value) => /^\d{1,2}:\d{2}$/.test(String(value || '')));
+  const wait = limited.length ? aiErrorInfo('USAGE_LIMIT', limited[0].provider, '', limitRetryAt).action : '';
+  happened.textContent = `${names}の添削はできませんでした。${reasons.join('')}`;
+  next.textContent = `以下の指摘は${done}の分だけです。${wait}`;
   const retry = document.createElement('button');
   retry.type = 'button';
   retry.className = 'button secondary';
   // 何をやり直すかが分かるよう、失敗した回の名前を入れる
-  retry.textContent = `${names}を再実行`;
+  retry.textContent = `${names}をもう一度実行`;
   retry.addEventListener('click', retryFailedAiPasses);
   const actions = Object.assign(document.createElement('div'), { className: 'alert-actions' });
   actions.append(retry);
@@ -642,39 +648,51 @@ async function retryFailedAiPasses() {
 }
 
 // AI添削のエラーを「何が起きたか」(summary)と「どうすればよいか」(action)に分ける(docs/画面/構成と部品.md「AI添削のエラー」)。
-// 知らないコードはサーバーの文をそのまま出し、「エラーが発生しました（…）」で包まない。
+// 知らないコードはサーバーの文を1文目と残りに分けて出し、「エラーが発生しました（…）」で包まない。
 function aiErrorInfo(code, provider = selectedAiProvider(), serverMessage = '', retryAt = null, reason = null) {
   if (provider === 'siwc') return siwcErrorInfo(code, serverMessage, reason);
   const providerName = aiProviderName(provider);
   // 起動時にAIの準備がまだなら聞かれる(scripts/launch.js)ので、起動し直して「y」と答えてもらう
-  const prepare = `${window.AppName.APP_NAME}を終了して起動し直し、AI添削の準備を聞かれたら「y」と答えてください。`;
-  const contact = '作成者に連絡してください。';
-  const retry = 'もう一度お試しください。';
+  const prepare = `${window.AppName.APP_NAME}を終了してもう一度起動し、AI添削の準備の確認が表示されたら「y」と入力してください。`;
+  const retry = 'もう一度実行してください。';
   const map = {
     CLI_NOT_FOUND: { summary: `${providerName}が見つかりません。`, action: prepare },
     NOT_LOGGED_IN: { summary: `${providerName}にログインしていない可能性があります。`, action: prepare },
     // Codex はあるので、起動し直しても準備は聞かれない
-    CODEX_VERSION_UNKNOWN: { summary: `${providerName}のバージョンを確認できなかったため、安全のため止めました。`, action: contact },
-    CODEX_PROBE_FAILED: { summary: `新しいバージョンの${providerName}の安全確認を終えられませんでした。`, action: `インターネット接続を確かめて、${retry}` },
-    CODEX_ISOLATION_FAILED: { summary: `このバージョンの${providerName}では、安全に添削できないことが分かりました。`, action: '作成者に連絡してください。' },
-    TIMEOUT: { summary: 'AIの応答が15分以内に返りませんでした。', action: `時間をおいて、${retry}` },
+    CODEX_VERSION_UNKNOWN: { summary: `${providerName}のバージョンを確認できなかったため、AI添削を中止しました。`, action: retry },
+    CODEX_PROBE_FAILED: { summary: `新しいバージョンの${providerName}の安全確認が完了しませんでした。`, action: `通信状態を確認して、${retry}` },
+    CODEX_ISOLATION_FAILED: { summary: `このバージョンの${providerName}では、AI添削を安全に実行できません。`, action: '' },
+    TIMEOUT: { summary: 'AIから15分以内に応答がありませんでした。', action: `時間をおいて、${retry}` },
     PARSE_FAILED: { summary: 'AIの出力を読み取れませんでした。', action: retry },
-    AI_ERROR: { summary: 'AIがエラーを返しました。', action: retry },
+    AI_ERROR: { summary: 'AIからエラーが返されました。', action: retry },
     CLI_ERROR: { summary: `${providerName}が途中で止まりました。`, action: retry },
-    MODEL_UNAVAILABLE: { summary: `${providerName}で使えるモデルが見つかりませんでした。`, action: contact },
+    MODEL_UNAVAILABLE: { summary: `${providerName}で使用できるモデルが見つかりませんでした。`, action: '' },
     // 医局版だけで出る。1行目は ChatGPT のプランのとき(app-siwc.js の siwcErrorInfo)と同じ。Codex CLI の規約には
     // 13歳未満の決まりがないので、理由は規約で送れないとは書かず、このアプリの決まりとして言い切る
-    SIWC_AGE_UNDER13: { summary: '13歳未満の症例は、AI添削できません。', action: 'このアプリでは、13歳未満の症例をAIへ送らない決まりにしています。' },
+    SIWC_AGE_UNDER13: { summary: '診療期間中に13歳未満だった患者の症例には、AI添削を使用できません。', action: 'このアプリでは、該当する症例をAIに送信しません。' },
     // 何を読めなかったかは、ChatGPT のプランのときと同じ文を理由ごとに出す
     SIWC_AGE_UNKNOWN: siwcErrorInfo('SIWC_AGE_UNKNOWN', serverMessage, reason),
     // 利用枠切れ。もう一度実行しても枠が戻るまで失敗が続くので、時間をおく案内にする。戻る時刻は CLI が書いたときだけ
     USAGE_LIMIT: {
       summary: `${providerName}の利用枠を使い切りました。`,
-      action: /^\d{1,2}:\d{2}$/.test(String(retryAt || '')) ? `${retryAt}ごろに枠が戻ったら、もう一度お試しください。` : '利用枠が戻るまで時間をおいてから、もう一度お試しください。',
+      action: /^\d{1,2}:\d{2}$/.test(String(retryAt || '')) ? `${retryAt}ごろに枠が回復したら、もう一度実行してください。` : '利用枠が回復してから、もう一度実行してください。',
     },
-    FETCH_FAILED: { summary: 'アプリと通信できませんでした。', action: 'コンソール画面が開いたままか確かめてください。' },
+    FETCH_FAILED: { summary: `${window.AppName.APP_NAME}と通信できませんでした。`, action: consoleOpenText() },
   };
-  return map[code] || { summary: serverMessage || 'AI添削ができませんでした。', action: '' };
+  return map[code] || serverErrorInfo(serverMessage);
+}
+
+// サーバーの文を、1文目(何が起きたか)と残り(次にすること)に分ける。片方の回だけ失敗したときの知らせは1文目だけを使い、
+// やり直しのボタンを別に出すので、次にすることまで続けない
+function serverErrorInfo(serverMessage) {
+  const [summary, ...action] = splitSentences(serverMessage);
+  return { summary: summary || 'AI添削ができませんでした。', action: action.length > 1 ? action : action[0] || '' };
+}
+
+// アプリ本体の窓の呼び名は、Mac ではターミナル
+function consoleOpenText() {
+  const mac = /Macintosh/.test(window.navigator?.userAgent || '');
+  return `${mac ? 'ターミナル' : 'コンソール画面'}が開いているか確認してください。`;
 }
 
 function aiErrorMessage(code, provider, serverMessage) {
@@ -697,7 +715,7 @@ function renderAiFindings(data, { scroll = true, displayOnly = false } = {}) {
   elements.aiFindingsList.replaceChildren();
   if (!fileState.aiFindings.length) {
     elements.aiFindingsList.append(data.incomplete
-      ? makeEmptyFindings('終わった回からの指摘はありません', { incomplete: true })
+      ? makeEmptyFindings('完了した添削では、指摘はありませんでした', { incomplete: true })
       : makeEmptyFindings('AIからの追加の指摘はありません'));
   } else {
     if (skipped.length) elements.aiFindingsList.append(makeSkipControls('ai', findings.length, skipped));
@@ -732,8 +750,8 @@ function renderAiMeta(meta) {
   // Codex CLI は使えなかった理由(プランか CLI の版か)を見分けられないので、理由は言い切らず、多い方(プラン)の見当だけを2行目に添える
   for (const { provider, model } of meta.fallbacks || []) {
     const lines = provider === 'siwc'
-      ? [`予定のモデル（${model}）を使えなかったため、使える別のモデルで添削しました。`]
-      : [`指定のモデル（${model}）を使えなかったため、${providerName[provider] || 'AI'}の既定のモデルで添削しました。`, 'ChatGPTのプランによっては、使えるモデルが限られます。'];
+      ? [`予定していたモデル（${model}）を使用できなかったため、使用できる別のモデルで添削しました。`]
+      : [`指定のモデル（${model}）を使用できなかったため、${providerName[provider] || 'AI'}の既定のモデルで添削しました。`, 'ChatGPTのプランによっては、使用できるモデルが限られます。'];
     const note = document.createElement('span');
     note.className = 'ai-meta-note';
     // 「※」は目印として左に立て、文はどの行もその右にそろえる(折り返した行も)
@@ -807,7 +825,7 @@ function showAiError(message, detail = null) {
     const block = document.createElement('details');
     block.className = 'ai-error-detail';
     const summary = document.createElement('summary');
-    summary.textContent = selectedAiProvider() === 'siwc' ? 'エラーの詳しい内容を表示' : 'CLIからのエラー内容を表示';
+    summary.textContent = 'エラーの詳しい内容を表示';
     const body = document.createElement('pre');
     body.textContent = String(detail);
     block.append(summary, body);

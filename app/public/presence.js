@@ -15,9 +15,9 @@
     const mac = /Macintosh/.test(window.navigator?.userAgent || '');
     const from = window.AppName.relaunchFrom({ appName: window.AppName.APP_NAME, mac, channel: window.AppName.CHANNEL });
     const lines = [
-      ['strong', `${window.AppName.APP_NAME}は終了しました`],
-      ['span', '結果は読めますが、保存とAI添削はできません。'],
-      ['span', `続けるには、${from}、もう一度開いてください。`],
+      ['strong', `${window.AppName.APP_NAME}は終了しています`],
+      ['span', '表示中の結果は確認できますが、保存とAI添削はできません。'],
+      ['span', `続けるには、${from}もう一度開いてください。`],
     ];
     for (const [tag, text] of lines) {
       const line = document.createElement(tag);

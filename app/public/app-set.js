@@ -33,7 +33,7 @@ const MODE_KEY = 'shitei-mode';
 
 // エラーの帯も、何が起きたかと次にすることの2文にする
 const SET_RETRY_AFTER_RESTART = `${window.AppName.APP_NAME}を起動し直してから、もう一度ファイルを追加してください。`;
-const SET_CHECK_FAILED_MESSAGE = '書類を確かめられませんでした。もう一度ファイルを追加してください。';
+const SET_CHECK_FAILED_MESSAGE = '書類を確認できませんでした。もう一度ファイルを追加してください。';
 const CASE_SLOTS = [1, 2, 3, 4, 5];
 // 症例番号を読めないレポートの枠の名前。帯の「症例番号を読み取れないレポート」と同じ言い方にする
 const UNNUMBERED_LABEL = '症例番号を読み取れない';
@@ -88,10 +88,10 @@ function analyzeApplicationSet(inputFiles) {
   const docxFiles = inputFiles.filter((file) => file.name.toLowerCase().endsWith('.docx') && !file.name.startsWith('~$'));
   // 選び方の誤りは、読み込み中の書類に触れずにその場で知らせる
   if (!docxFiles.length && inputFiles.some(isOldWordFile)) return showSetError(OLD_DOC_MESSAGE);
-  if (!docxFiles.length) return showSetError('Wordファイル（.docx）が選ばれていません。ケースレポートか様式1-1・様式3-2の .docx ファイルを選んでください。');
-  if (docxFiles.length > 20) return showSetError(`.docx が${docxFiles.length}ファイル選ばれています。一度に読み込めるのは20ファイルまでなので、確かめる書類のファイルだけを選んでください。`);
+  if (!docxFiles.length) return showSetError('Wordファイル（.docx）が選択されていません。ケースレポートか、様式1-1・様式3-2の.docxファイルを選択してください。');
+  if (docxFiles.length > 20) return showSetError(`.docxファイルが${docxFiles.length}個選択されています。一度に読み込めるのは20個までです。確認する書類だけを選択してください。`);
   const oversized = docxFiles.find((file) => file.size > 20 * 1024 * 1024);
-  if (oversized) return showSetError(`「${oversized.name}」が20MBを超えています。20MB以下のファイルを選んでください。`);
+  if (oversized) return showSetError(`「${oversized.name}」の大きさが20MBを超えています。20MB以下のファイルを選択してください。`);
   setLoadsRunning += 1;
   // 思わぬ例外で読み込みが止まっても、列を止めずに知らせる(止めると、以後ファイルを足しても何も起きないため)
   setLoadQueue = setLoadQueue.then(() => loadSetFiles(docxFiles)).catch(() => {
@@ -194,7 +194,7 @@ function removeSameNamedReports(fileName) {
 
 // 読み込んだ1つのファイルを枠に入れ、知らせる文(置き換え・除外)を返す
 function placeDocument(fileName, result, batchNames = new Set()) {
-  if (result.ignored) return [`「${fileName}」は除きました。${result.reason || ''}`];
+  if (result.ignored) return [`「${fileName}」を確認の対象から外しました。${result.reason || ''}`];
   if (result.kind === 'form11' || result.kind === 'form32') {
     const label = result.kind === 'form11' ? '様式1-1' : '様式3-2';
     const previous = setDocuments[result.kind];
@@ -208,12 +208,12 @@ function placeDocument(fileName, result, batchNames = new Set()) {
   if (!batchNames.has(entry.name)) {
     const removed = removeSameNamedReports(entry.name);
     const now = Number.isInteger(entry.caseNumber) ? `第${entry.caseNumber}症例` : UNNUMBERED_LABEL;
-    if (removed.length && !removed.every((label) => label === now)) lines.push(`「${fileName}」を${removed.map(slotPhrase).join('・')}から${slotPhrase(now)}に入れ直しました。`);
+    if (removed.length && !removed.every((label) => label === now)) lines.push(`「${fileName}」を${removed.map(slotPhrase).join('・')}から${slotPhrase(now)}に移しました。`);
   }
   batchNames.add(entry.name);
   if (!Number.isInteger(entry.caseNumber)) {
     setDocuments.unnumbered.push(entry);
-    return [...lines, `「${fileName}」は症例番号を読み取れません。表紙の症例番号を直してください。`];
+    return [...lines, `「${fileName}」の症例番号を読み取れません。表紙の症例番号を修正してください。`];
   }
   const previous = setDocuments.cases.get(entry.caseNumber);
   setDocuments.cases.set(entry.caseNumber, entry);
@@ -296,7 +296,7 @@ function renderSetSlots() {
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'set-slot-remove';
-      remove.setAttribute('aria-label', `「${row.name}」を外す`);
+      remove.setAttribute('aria-label', `「${row.name}」を一覧から外す`);
       // eslint-disable-next-line no-restricted-syntax -- 決まった SVG の印(文字の値)だけを入れる
       remove.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
       remove.addEventListener('click', () => {
@@ -339,7 +339,7 @@ function renderApplicationSet(result) {
   const skipped = result.checks.filter((check) => check.status === 'skipped');
   // 確かめていない項目があるときの適合は、確かめた分だけの適合であることを見出しで言う
   const labels = {
-    pass: [result.complete ? '要件を満たしています' : '確かめた項目は要件を満たしています'],
+    pass: [result.complete ? '要件を満たしています' : '判定した項目は、要件を満たしています'],
     fail: ['要件を満たしていない項目があります'],
     incomplete: ['判定できない項目があります'],
   };
@@ -349,7 +349,7 @@ function renderApplicationSet(result) {
   // 何を足せばよいかは、すぐ下の確かめていない項目の帯が言う
   if (!judged.length) {
     elements.setOverall.className = 'set-overall';
-    elements.setOverall.textContent = '確かめられる項目はまだありません';
+    elements.setOverall.textContent = '判定できる項目がまだありません';
     elements.setSummary.replaceChildren();
     elements.setChecks.replaceChildren();
     renderSkippedChecks(skipped, result.cases || []);
@@ -387,7 +387,7 @@ function renderApplicationSet(result) {
   }
   if (forms.length) {
     const problems = sortSetChecks(forms.filter((check) => check.status !== 'pass'));
-    sections.push(makeSetFoldedSection('様式1-1・様式3-2の記入', problems, forms.filter((check) => check.status === 'pass'), 'forms'));
+    sections.push(makeSetFoldedSection('様式1-1・様式3-2の記載', problems, forms.filter((check) => check.status === 'pass'), 'forms'));
   }
   elements.setChecks.replaceChildren(...sections);
   renderSkippedChecks(skipped, result.cases || []);
@@ -506,7 +506,7 @@ function makeSetPassedFold(passed, hasProblems, key) {
   icon.setAttribute('aria-hidden', 'true');
   // eslint-disable-next-line no-restricted-syntax -- 決まった SVG の印(定数)だけを入れる
   icon.innerHTML = SET_STATUS_ICONS.pass;
-  summary.append(icon, hasProblems ? `ほかの${passed.length}項目は問題なし` : `${passed.length}項目とも問題なし`);
+  summary.append(icon, hasProblems ? `ほかの${passed.length}項目は問題ありません` : `${passed.length}項目とも問題ありません`);
   const list = document.createElement('div');
   list.className = 'set-check-list';
   list.append(...passed.map(makeSetCheckRow));
@@ -542,7 +542,7 @@ function renderSkippedChecks(skipped, cases) {
   const rows = [...groups].filter(([, labels]) => labels.length);
   const count = rows.reduce((sum, [, labels]) => sum + labels.length, 0);
   const lead = document.createElement('strong');
-  lead.textContent = `${joinNames(needed.map(docName))}を足すと、あと${count}項目を確かめます。`;
+  lead.textContent = `${joinNames(needed.map(docName))}を追加すると、あと${count}項目を判定できます。`;
   const list = document.createElement('div');
   list.className = 'set-skipped-list';
   list.replaceChildren(...rows.map(([item, labels]) => {
@@ -563,7 +563,7 @@ function renderSkippedChecks(skipped, cases) {
     // 1件の知らせの2文は、間を空けずに1文ずつ改行する(帯の行どうしの間は件の切れ目に使うため)
     const note = document.createElement('span');
     note.className = 'set-skipped-line';
-    note.replaceChildren(...splitSentences('症例番号を読み取れないレポートは含まれていません。表紙の症例番号を直してください。')
+    note.replaceChildren(...splitSentences('症例番号を読み取れないレポートは含まれていません。表紙の症例番号を修正してください。')
       .map((text) => Object.assign(document.createElement('span'), { textContent: text })));
     lines.unshift(note);
   }

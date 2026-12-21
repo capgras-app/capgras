@@ -172,11 +172,11 @@ function groupHeadingParts(section) {
   return [partLabel, separator, part === section ? `${section}全体` : section.slice(space + 1)];
 }
 
-// 同じ基準で欄だけが違う指摘は1枚にまとめ、欄の名前を札で並べる(表紙の未記入が10件並び
+// 同じ基準で欄だけが違う指摘は1枚にまとめ、欄の名前を札で並べる(表紙の記載漏れが10件並び
 // 一覧が長くなっていた)。まとめるのはここに文を用意した基準だけで、サーバーが欄の名前(field_label)を付けたもの。
 // Word のコメントは欄ごとのまま(画面の表示だけをまとめる)
 const MERGED_FINDING_TEXT = {
-  'CL-COVER-BLANK': { message: '次の欄が空欄か、読み取れません。', suggestion: '空欄なら、その欄を記入してください。記入してあるなら、表の行や欄を足したり消したりしていないか確かめ、していたら元の様式の表紙に写し直してください。' },
+  'CL-COVER-BLANK': { message: '次の欄が記載されていないか、読み取れません。', suggestion: '記載されていない場合は、その欄に記載してください。記載済みの場合は、今の表紙の内容を、未記入の様式に転記してください。表の行・欄や書き方が元の様式と異なると、読み取れないことがあります。' },
 };
 
 function mergeFieldFindings(findings) {
@@ -291,8 +291,8 @@ function appendRuleDetails(article, finding) {
       block.className = 'basis-part';
       const where = sourceText(part);
       if (where) block.append(Object.assign(document.createElement('span'), { className: 'basis-source', textContent: where }));
-      const partFields = where.includes('表紙') ? fields : new Set();
-      for (const text of part.texts || []) block.append(appendSentencesWithFields(Object.assign(document.createElement('span'), { className: 'basis-text' }), text, partFields));
+      // 表紙の決まりは、日付の一致など表紙でない見出しの下にもあるので、根拠の文でも見る
+      for (const text of part.texts || []) block.append(appendSentencesWithFields(Object.assign(document.createElement('span'), { className: 'basis-text' }), text, (where + text).includes('表紙') ? fields : new Set()));
       wrap.append(block);
     }
     if (others.length) wrap.append(Object.assign(document.createElement('p'), { className: 'basis-others', textContent: `ほかの根拠：${others.join('、')}` }));
@@ -375,7 +375,7 @@ function renderAiFinding(finding) {
   const severityValue = severity[finding.severity] || severity.should;
   // AIの指摘だけの一覧なので「AI」の印は付けない(見出しと注意書きで示す)
   badges.append(makeBadge(severityValue.label, severityValue.className));
-  if (finding.verify) badges.append(makeHelpBadge('根拠が見つからない', 'badge verify', 'AIが挙げた根拠や引用をレポートに見つけられず、AIの誤認の可能性がある指摘です'));
+  if (finding.verify) badges.append(makeHelpBadge('根拠が見つからない', 'badge verify', 'AIが挙げた根拠や引用がレポートに見つからないため、AIの誤認の可能性があります'));
   badges.append(...makeFindingMeta(finding));
   const message = document.createElement('p');
   message.className = 'finding-message';

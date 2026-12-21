@@ -554,7 +554,7 @@ h2.with-icon > .icon { width: 20px; height: 20px; }
 /* 操作位置を移すためだけの見出し(開いたとき・実行したとき)。枠は出さない */
 .modal-head h3[tabindex]:focus, #step2-title:focus { outline: none; }
 /* AIに送る内容の確認の本文は高さを区切らずに全部並べ、スクロールはダイアログの中身の1本だけにする(本文の欄と窓の二重のスクロールで本文が狭く、どちらが動くか迷うため) */
-/* 保存される設定のスイッチ(評価基準の画面の「AI添削に使う」と送信内容の確認の「生育・生活歴を送る」)。
+/* 保存される設定のスイッチ(評価基準の画面の「AI添削で使用する」と送信内容の確認の「生育・生活歴を送る」)。
    オンは補足の灰で塗った溝に白いつまみ、オフは枠だけの溝に灰の小さいつまみ(青緑は次に押すものの色なので使わない。docs/DESIGN.md 第2節) */
 .toggle-switch { position: relative; flex: none; width: 32px; height: 18px; padding: 0; background: transparent; border: 2px solid var(--muted); border-radius: var(--radius-pill); cursor: pointer; transition: background-color .15s, border-color .15s; }
 .toggle-switch::after { content: ""; position: absolute; top: 50%; left: 3px; width: 8px; height: 8px; background: var(--muted); border-radius: 50%; transform: translateY(-50%); transition: left .15s, width .15s, height .15s, background-color .15s; }
@@ -639,6 +639,9 @@ h2.with-icon > .icon { width: 20px; height: 20px; }
 .alert .alert-link { display: inline-block; margin-top: var(--space-2); }
 /* 手順②の AI 添削のエラーは列の幅が狭く行が重なりやすいので、行の高さとリンクの上を詰める(docs/画面/構成と部品.md)*/
 #ai-error { line-height: 1.5; }
+/* 手順の列のエラーは、1文字分ほど足りずに折り返す文が多いので、左右の余白を 8px にして文の幅を広げる */
+#error-panel, #ai-error { padding-right: var(--space-2); padding-left: calc(var(--space-2) + 16px + var(--space-2)); }
+#error-panel::before, #ai-error::before { left: var(--space-2); }
 /* お知らせの中の1行ずつの文と、その下のボタン(一部の添削のみ完了のお知らせ。app-ai.js の renderAiPassNotice) */
 .alert .alert-line { display: block; }
 /* 送信前の確認で、伏せ字になっていないかもしれない表現を札で並べる */
@@ -713,7 +716,6 @@ h2.with-icon > .icon { width: 20px; height: 20px; }
 .set-overall.pass .set-overall-icon { color: var(--primary); }
 .set-overall.fail .set-overall-icon { color: var(--danger); }
 .set-overall.incomplete .set-overall-icon { color: var(--warning); }
-.set-intro p:last-child { max-width: 53rem; margin: var(--space-2) 0 0; color: var(--muted); font-size: var(--text-sm); }
 .set-title-row { display: flex; align-items: center; gap: var(--space-3); }
 .set-file-button { margin-top: var(--space-4); }
 /* 書類の枠。7つを最初から並べ、入口と「何が足りないか」の表示を兼ねる。箱で囲まず、判定の一覧と同じく線で分ける */

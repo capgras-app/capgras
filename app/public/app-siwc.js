@@ -36,7 +36,7 @@ const siwcElements = {
 // 最初の案内の文。1文ずつ改行し、文の途中では改行しない。
 // 学習の設定の注意は、目に入るよう琥珀の囲みに分けて index.html に書く
 const SIWC_WELCOME_LINES = [
-  'このアプリのAI添削は、ChatGPT のプランの利用枠を使います。',
+  'AI添削には、ChatGPTのプランの利用枠を使用します。',
 ];
 
 // AI 添削を始めてよい方式か。問い合わせ中・失敗のときは止め、もう一度問い合わせる(app-ai.js の openAiPreview)
@@ -48,7 +48,7 @@ function siwcProviderReady() {
     showAiError(siwcErrorInfo('NOT_LOGGED_IN'));
     return false;
   }
-  showAiError({ summary: 'AI添削の準備を確かめられませんでした。', action: 'もう一度お試しください。' });
+  showAiError({ summary: 'AI添削を使用できる状態か確認できませんでした。', action: 'もう一度試してください。' });
   // 問い合わせ中なら重ねない。失敗が決まったときだけ、すぐ問い合わせ直す(次に押したときに使えるように)
   if (siwcState.mode === 'unknown') initSiwc();
   return false;
@@ -98,7 +98,7 @@ function renderSiwc() {
   if (signedIn) {
     // 「ChatGPT のプランを使用中」と、使用量・ログアウト(公式の画面の決まり: 使用中の表示と Manage usage)。
     // 印は付けない(番号の丸の「手順が終わった」チェック印と同じ形になり、意味を取り違えるため)
-    const text = Object.assign(document.createElement('span'), { className: 'siwc-state-text', textContent: 'ChatGPT のプランを使用中' });
+    const text = Object.assign(document.createElement('span'), { className: 'siwc-state-text', textContent: 'ChatGPTのプランを使用中' });
     const usage = siwcUsageLink('siwc-link');
     const logout = Object.assign(document.createElement('button'), { className: 'siwc-link is-quiet', type: 'button', textContent: 'ログアウト' });
     logout.addEventListener('click', siwcLogout);
@@ -106,7 +106,7 @@ function renderSiwc() {
   } else if (siwcState.loginInProgress) {
     const spinner = Object.assign(document.createElement('span'), { className: 'spinner' });
     spinner.setAttribute('aria-hidden', 'true');
-    state.append(spinner, Object.assign(document.createElement('span'), { className: 'siwc-state-text', textContent: 'ブラウザーでログインと許可をしてください。' }));
+    state.append(spinner, Object.assign(document.createElement('span'), { className: 'siwc-state-text', textContent: 'ブラウザーでログインし、使用を許可してください。' }));
   }
 }
 
@@ -116,8 +116,8 @@ function applyCodexTexts() {
   const { providerName, sendHelp, privacySend } = siwcElements;
   // 方式名「Codex（ChatGPT）」も、Codex CLI の方式と決まったときだけ出す(問い合わせの失敗で ChatGPT のプランの説明と並べない)
   providerName.hidden = false;
-  sendHelp.textContent = 'マスキング済みの内容をCodexへ送信します。';
-  privacySend.textContent = 'AI添削では、利用者が実行したときにのみ、マスキング済みの内容をOpenAIのCodexへ送信します。';
+  sendHelp.textContent = 'マスキング済みの内容をCodexに送信します';
+  privacySend.textContent = '利用者がAI添削を実行したときに限り、マスキング済みの内容をOpenAIのCodexに送信します。';
 }
 
 function applySiwcStatus(data) {
@@ -185,7 +185,7 @@ async function siwcLogin() {
     siwcElements.cancel.focus();
     startSiwcPolling();
   } catch {
-    showAiError({ summary: 'ChatGPT にログインできませんでした。', action: 'もう一度ログインしてください。' });
+    showAiError({ summary: 'ChatGPTにログインできませんでした。', action: 'もう一度ログインしてください。' });
   }
 }
 
@@ -210,7 +210,7 @@ async function siwcLogout() {
     applySiwcStatus(data);
     siwcElements.login.focus();
   } catch {
-    showAiError({ summary: 'ログアウトできませんでした。', action: 'もう一度お試しください。' });
+    showAiError({ summary: 'ログアウトできませんでした。', action: 'もう一度試してください。' });
   }
 }
 
@@ -247,7 +247,7 @@ async function pollSiwcLogin() {
     }
     stopSiwcPolling();
     applySiwcStatus({ signedIn: false, loginInProgress: false });
-    showAiError({ summary: 'ログインの状態を確かめられませんでした。', action: `${window.AppName.APP_NAME}が動いているか確かめて、もう一度ログインしてください。` });
+    showAiError({ summary: 'ログイン状態を確認できませんでした。', action: `${window.AppName.APP_NAME}が起動しているか確認して、もう一度ログインしてください。` });
     return;
   }
   if (data.loginInProgress) {
@@ -264,15 +264,15 @@ async function pollSiwcLogin() {
   // 自分で「やめる」を押したときは、エラーにしない
   if (!siwcState.cancelled && data.lastLoginError && data.lastLoginError !== 'LOGIN_CANCELLED') {
     const loginErrors = {
-      LOGIN_DECLINED: { summary: 'ChatGPT のプランの利用が許可されませんでした。', action: 'もう一度ログインして、許可してください。' },
+      LOGIN_DECLINED: { summary: 'ChatGPTのプランの使用が許可されませんでした。', action: 'もう一度ログインして、許可してください。' },
       // OpenAI がコードの交換を断った(無料プランのアカウントで起きる)。1文ずつ改行する
-      LOGIN_REJECTED: { summary: 'ChatGPT にログインできませんでした。', action: ['無料プランでは使えません。', '有料プランのアカウントでログインしてください。'] },
+      LOGIN_REJECTED: { summary: 'ChatGPTにログインできませんでした。', action: ['無料プランでは使用できません。', '有料プランのアカウントでログインしてください。'] },
       // 理由が分からないと、アカウントやプランを疑わせるため
-      LOGIN_TIMEOUT: { summary: '時間内にログインが終わりませんでした。', action: 'もう一度ログインしてください。' },
+      LOGIN_TIMEOUT: { summary: '制限時間内にログインが完了しませんでした。', action: 'もう一度ログインしてください。' },
       // 受け取りの番号はほかに開いているこのアプリのログインが使っていることが多く、そのままやり直しても同じ失敗になるため
-      LOGIN_PORT_BUSY: { summary: 'ChatGPT にログインできませんでした。', action: [`ほかに開いている ${window.AppName.APP_NAME} の画面を閉じてください。`, 'そのあと、もう一度ログインしてください。'] },
+      LOGIN_PORT_BUSY: { summary: 'ChatGPTにログインできませんでした。', action: [`ほかに開いている${window.AppName.APP_NAME}の画面を閉じてください。`, 'そのあと、もう一度ログインしてください。'] },
     };
-    showAiError(loginErrors[data.lastLoginError] || { summary: 'ChatGPT にログインできませんでした。', action: 'もう一度ログインしてください。' });
+    showAiError(loginErrors[data.lastLoginError] || { summary: 'ChatGPTにログインできませんでした。', action: 'もう一度ログインしてください。' });
   }
   siwcElements.login.focus();
 }
@@ -306,47 +306,46 @@ function focusSiwcNext() {
 }
 
 // ChatGPT のプランのときのエラーの案内。1行目に何が起きたか、2行目に次にすること。
-// usageLink は「使用量を見る」、login はログインのボタンを案内の中に置く。知らないコードはサーバーの文を1行目に出す
+// usageLink は「使用量を見る」、login はログインのボタンを案内の中に置く。知らないコードはサーバーの文を1文目と残りに分けて出す
 // 年齢を確かめられないときに、何を読めなかったかを言う文。サーバーが返す理由(lib/ai/age-gate.js の AgeReason)ごとに、
 // 欄を番号と名前で指す(読み取れなかった項目の札とそろえる)。⑥は、記入のある行があれば、入院日の空欄・形の違い・添え書きを1つの文で言う。
 // 知らない理由(古いサーバー)は、欄を言わない文にする。確認の窓(app-ai.js)と、確かめずに送ったときの案内で使う
-const SIWC_AGE_ADMISSIONS = '⑥入退院年月日に、様式と違う書き方の行があります。';
+const SIWC_AGE_ADMISSIONS = '⑥入退院年月日に、様式と異なる書き方の行があります。';
 const SIWC_AGE_REASONS = Object.freeze({
-  patient_birth: '⑤生年月日が空欄か、読み取れません。',
-  patient_other: '⑤生年月日の欄に、生年月日のほかの日付や年があります。',
-  body_age: '本文冒頭の年齢が、⑤生年月日から数えた年齢と違います。',
+  patient_birth: '⑤生年月日が記載されていないか、読み取れません。',
+  patient_other: '⑤生年月日の欄に、生年月日以外の日付や年も記載されています。',
+  body_age: '本文冒頭の年齢が、⑤生年月日から計算した年齢と一致しません。',
   // 年齢の段落に数があるのに読めない(「⓬歳」など)
-  body_age_unread: '本文冒頭の年齢が空欄か、読み取れません。',
+  body_age_unread: '本文冒頭の年齢が記載されていないか、読み取れません。',
   date_before_birth: '表紙に、⑤生年月日より前の日付があります。',
-  admissions_blank: '⑥入退院年月日が空欄か、読み取れません。',
+  admissions_blank: '⑥入退院年月日が記載されていないか、読み取れません。',
   admissions_start: SIWC_AGE_ADMISSIONS,
   admissions_format: SIWC_AGE_ADMISSIONS,
-  care_format: '⑦-1担当期間の始まりが空欄か、読み取れません。',
-  outpatient_format: '⑧-1通院の担当期間の始まりが空欄か、読み取れません。',
+  care_format: '⑦-1担当期間の開始日が記載されていないか、読み取れません。',
+  outpatient_format: '⑧-1通院の担当期間の開始日が記載されていないか、読み取れません。',
   // 表紙の欄の外に数や日付の記入がある(医師が表紙の表に足した行の入院の日付は、⑥として読めない)
-  cover_outside_fields: '表紙に、様式の欄の外の日付や数字があります。',
+  cover_outside_fields: '表紙の様式の欄の外に、日付や数字が記載されています。',
   // 申請日・⑦-2・⑧-2 の月日を空けた・伏せた書きかけの日付(「2027年　月　日」)。欄の外ではないので、上の文と分ける
-  cover_date_partial: '表紙に、月日が空欄か読み取れない日付があります。',
+  cover_date_partial: '表紙に、月日が記載されていないか、読み取れない日付があります。',
 });
 function siwcAgeReason(reason) {
-  return Object.hasOwn(SIWC_AGE_REASONS, reason) ? SIWC_AGE_REASONS[reason] : '表紙の⑤生年月日と⑥〜⑧-1の日付を読み取れません。';
+  return Object.hasOwn(SIWC_AGE_REASONS, reason) ? SIWC_AGE_REASONS[reason] : '表紙の⑤生年月日と、⑥〜⑧-1の日付を読み取れません。';
 }
 
 function siwcErrorInfo(code, serverMessage = '', reason = null) {
-  const retry = 'もう一度お試しください。';
+  const retry = 'もう一度実行してください。';
   const map = {
-    USAGE_LIMIT: { summary: 'このアプリが今使える上限に達しました。', action: '時間をおいてから、もう一度お試しください。', usageLink: true },
-    NOT_LOGGED_IN: { summary: 'ChatGPT のログインが切れました。', action: 'もう一度ログインしてから、お試しください。', login: true },
-    SIWC_AGE_UNDER13: { summary: '13歳未満の症例は、AI添削できません。', action: 'ChatGPT のプランを使う方式の利用規約に当たりうるためです。' },
+    USAGE_LIMIT: { summary: 'このアプリでのAI添削の利用上限に達しました。', action: '時間をおいて、もう一度実行してください。', usageLink: true },
+    NOT_LOGGED_IN: { summary: 'ChatGPTのログインが切れました。', action: 'ログインしてから、もう一度実行してください。', login: true },
+    SIWC_AGE_UNDER13: { summary: '診療期間中に13歳未満だった患者の症例には、AI添削を使用できません。', action: 'Sign in with ChatGPTの利用規約に反するおそれがあるためです。' },
     // 送る内容の確認で13歳以上だったと確かめれば送れる。ふつうは確認の窓で確かめるので、ここに出るのは窓を通らずに送ったときだけ
-    SIWC_AGE_UNKNOWN: { summary: '表紙から患者の年齢を確かめられません。', action: [siwcAgeReason(reason), 'もう一度「AI添削を実行」を押し、確認欄にチェックしてから「この内容でAI添削を実行」を押してください。'] },
-    NETWORK: { summary: 'OpenAI に接続できませんでした。', action: `通信状態を確かめて、${retry}` },
-    TIMEOUT: { summary: 'AIの応答が15分以内に返りませんでした。', action: `時間をおいて、${retry}` },
+    SIWC_AGE_UNKNOWN: { summary: '表紙から患者の年齢を確認できません。', action: [siwcAgeReason(reason), '「AI添削を実行」をもう一度押し、確認欄にチェックを入れてから「この内容でAI添削を実行」を押してください。'] },
+    NETWORK: { summary: 'OpenAIに接続できませんでした。', action: `通信状態を確認して、${retry}` },
+    TIMEOUT: { summary: 'AIから15分以内に応答がありませんでした。', action: `時間をおいて、${retry}` },
     PARSE_FAILED: { summary: 'AIの出力を読み取れませんでした。', action: retry },
-    FETCH_FAILED: { summary: 'アプリと通信できませんでした。', action: 'コンソール画面が開いたままか確かめてください。' },
+    FETCH_FAILED: { summary: `${window.AppName.APP_NAME}と通信できませんでした。`, action: consoleOpenText() },
   };
-  // サーバーの文(SERVICE_UNAVAILABLE の「しばらくしてから…」など)は、次にすることまで含むので2行目を足さない
-  return map[code] || { summary: serverMessage || 'AI添削ができませんでした。', action: '' };
+  return map[code] || serverErrorInfo(serverMessage);
 }
 
 // ログインが切れたと分かったら、手順②をログイン前の形に戻す

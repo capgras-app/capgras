@@ -210,7 +210,7 @@ async function serveStatic(urlPath, response, publicDir) {
 async function readDocxBody(request, response) {
   const input = await readBinary(request);
   if (input.length) return input;
-  sendJson(response, 400, { error: 'ファイルが空です。Wordで開いて内容を確かめてから、選び直してください。', code: 'DOCX_EMPTY' });
+  sendJson(response, 400, { error: '選択したファイルが空です。Wordで内容を確認して、もう一度選択してください。', code: 'DOCX_EMPTY' });
   return null;
 }
 
@@ -410,7 +410,7 @@ async function handleSettings(context, request, response) {
   try { raw = await readBinary(request, 4 * 1024); }
   catch (error) {
     // readBinary の大きさの超過は docx の文になるので、設定の文にする
-    if (error.message === 'DOCX_FILE_TOO_LARGE') throw Object.assign(new Error('SETTINGS_TOO_LARGE'), { status: 413, code: 'SETTINGS_TOO_LARGE', publicMessage: '設定の内容が大きすぎます(4KB まで)。' });
+    if (error.message === 'DOCX_FILE_TOO_LARGE') throw Object.assign(new Error('SETTINGS_TOO_LARGE'), { status: 413, code: 'SETTINGS_TOO_LARGE', publicMessage: '設定の内容が大きすぎます（4KBまで）。' });
     throw error;
   }
   let payload;
@@ -428,7 +428,7 @@ function siwcOptions(context) {
 
 async function handleSiwc(context, request, response, url) {
   request.resume();
-  if (!siwc.siwcEnabled()) return sendJson(response, 404, { error: 'この機能は使えません。', code: 'SIWC_DISABLED' });
+  if (!siwc.siwcEnabled()) return sendJson(response, 404, { error: 'この機能は使用できません。', code: 'SIWC_DISABLED' });
   const options = siwcOptions(context);
   if (url.pathname === '/api/siwc/status') return sendJson(response, 200, siwc.status(options));
   if (url.pathname === '/api/siwc/login') {
@@ -496,10 +496,10 @@ function findRoute(method, pathname) {
 // PC 内のパスなどが入ることがあるので返さない
 const ERROR_IDENTIFIER = /^[A-Z][A-Z0-9_]{1,63}$/;
 // 画面の手順①のエラーの文(app/public/app-core.js の ANALYZE_FAILED_MESSAGE)と同じにする
-const DEFAULT_ERROR_MESSAGE = 'ファイルを読み込めませんでした。Wordで開けるか確かめてから、選び直してください。';
+const DEFAULT_ERROR_MESSAGE = 'ファイルを読み込めませんでした。Wordで開けるか確認して、もう一度選択してください。';
 // code ごとの画面の文と status(error.publicMessage・error.status があればそちらを使う)
 const ERROR_RESPONSES = Object.freeze({
-  DOCX_FILE_TOO_LARGE: Object.freeze({ status: 413, message: 'ファイルが20MBを超えています。20MB以下のケースレポートを選んでください。' }),
+  DOCX_FILE_TOO_LARGE: Object.freeze({ status: 413, message: 'ファイルの大きさが20MBを超えています。20MB以下のケースレポートを選択してください。' }),
   MASKING_REVIEW_REQUIRED: Object.freeze({ message: '実名らしい表現が残っています。元ファイルをマスキングしてから、もう一度追加してください。' }),
 });
 const INVALID_PROVIDER_MESSAGE = '対応していないAIの方式です。';
@@ -520,7 +520,7 @@ function errorResponse(error) {
 
 // アプリの中の不具合(プログラムの誤り)とみなす例外。アプリが決めた失敗(status・publicMessage・識別子のコードを持つもの)と、
 // 壊れたファイルを読んだときの例外(ZIP・XML の読み取りの Error など)は、今までどおりファイルの問題として返す
-const INTERNAL_ERROR_MESSAGE = 'アプリの中で問題が起きたため、処理を中止しました。作成者に連絡してください。';
+const INTERNAL_ERROR_MESSAGE = `${APP_NAME}で問題が発生したため、処理を中止しました。`;
 /** @param {Error & {status?: number, publicMessage?: string}} error */
 function isInternalError(error) {
   if (!(error instanceof TypeError || error instanceof ReferenceError)) return false;
@@ -545,7 +545,7 @@ function internalErrorLine(error) {
     if (places.length >= 5) break;
   }
   const name = /^[A-Za-z]{1,40}$/.test(String(error?.name || '')) ? error.name : 'Error';
-  return `アプリの中で問題が起きました(${name}${places.length ? `。${places.join(' ← ')}` : ''})`;
+  return `${APP_NAME}で問題が発生しました（${name}${places.length ? `。${places.join(' ← ')}` : ''}）。`;
 }
 
 /**
@@ -589,7 +589,7 @@ function createServer(options = {}) {
       const url = new URL(request.url || '', `http://${HOST}`);
       const route = url.pathname.startsWith('/api/') ? findRoute(request.method, url.pathname) : null;
       if (url.pathname.startsWith('/api/') && !requestSourceAllowed(request)) {
-        return sendJson(response, 403, { error: 'この端末のアプリ画面から操作してください。', code: 'REQUEST_SOURCE_INVALID' });
+        return sendJson(response, 403, { error: `${APP_NAME}の画面から操作してください。`, code: 'REQUEST_SOURCE_INVALID' });
       }
       if (requiresJson(route, request.method) && !hasJsonContentType(request)) {
         request.resume();
@@ -601,10 +601,10 @@ function createServer(options = {}) {
       }
       if (url.pathname.startsWith('/api/') && !apiTokenValid(request, apiToken)) {
         request.resume();
-        return sendJson(response, 401, { error: `起動時の認証情報がありません。${RELAUNCH_FROM}、もう一度開いてください。`, code: 'API_TOKEN_INVALID' });
+        return sendJson(response, 401, { error: `以前の画面や、ブックマークから開いた画面では操作できません。${RELAUNCH_FROM}もう一度開いてください。`, code: 'API_TOKEN_INVALID' });
       }
       if (shutdownAbort.signal.aborted) {
-        return sendJson(response, 503, { error: `アプリは終了しました。${RELAUNCH_FROM}、もう一度開いてください。` });
+        return sendJson(response, 503, { error: `${APP_NAME}は終了しています。${RELAUNCH_FROM}もう一度開いてください。` });
       }
       if (request.method === 'GET' && url.pathname === '/api/presence') {
         const disconnect = presence.connect();
@@ -663,11 +663,13 @@ async function startServer(options = {}) {
   const migrated = await migrateLegacyLocalRules(storage.localRulesDir);
   for (const item of migrated.filter(entry => entry.kept)) {
     if (item.reason === 'partial') {
-      process.stderr.write(`旧名の追加ルールのファイル ${item.from} には基準として読み取れない行があったため、読み取れた基準だけを引き継ぎました。元のファイルは ${item.keptAs} の名前で残しています。\n`);
+      process.stderr.write(`以前の追加ルールのファイル ${item.from} には基準として読み取れない行があったため、読み取れた基準だけを引き継ぎました。元のファイルは ${item.keptAs} という名前で残しています。\n`);
       continue;
     }
-    const why = item.reason === 'unreadable' ? '読み取れない(UTF-8 の文字でない・大きすぎるなど)' : '件数の上限を超える';
-    process.stderr.write(`旧名の追加ルールのファイル ${item.from} は${why}ため引き継げませんでした。ファイルはそのまま残しています。\n`);
+    const why = item.reason === 'unreadable'
+      ? '読み取れなかったため引き継げませんでした。文字コードがUTF-8でない、ファイルが大きすぎるなどの原因が考えられます。'
+      : '今の追加ルールと合わせると基準の数が上限を超えるため、引き継げませんでした。';
+    process.stderr.write(`以前の追加ルールのファイル ${item.from} は、${why}ファイルはそのまま残しています。\n`);
   }
   const server = createServer(options);
   try {
@@ -720,7 +722,7 @@ async function handleLocalRules(request, response, url, rubricsDir) {
   const raw = await readBinary(request, 64 * 1024);
   let payload;
   try { payload = raw.length ? JSON.parse(raw.toString('utf8')) : {}; }
-  catch { throw Object.assign(new Error('LOCAL_RULE_JSON_INVALID'), { status: 400, publicMessage: '入力内容を読み取れませんでした。' }); }
+  catch { throw Object.assign(new Error('LOCAL_RULE_JSON_INVALID'), { status: 400, publicMessage: '入力した内容を読み取れませんでした。' }); }
 
   let next;
   if (request.method === 'POST' && url.pathname === '/api/local-rules') {
@@ -734,7 +736,7 @@ async function handleLocalRules(request, response, url, rubricsDir) {
 
   // 版を付けない更新を今の版で受け付けると、ほかの画面の変更を黙って上書きするので断る
   if (typeof payload.expectedRevision !== 'string' || !payload.expectedRevision) {
-    throw Object.assign(new Error('LOCAL_RULE_REVISION_REQUIRED'), { status: 400, publicMessage: '追加ルールの保存の状態を読み取れませんでした。画面を開き直してから、もう一度操作してください。' });
+    throw Object.assign(new Error('LOCAL_RULE_REVISION_REQUIRED'), { status: 400, publicMessage: '追加ルールの保存状態を確認できませんでした。画面を再読み込みして、もう一度試してください。' });
   }
   const saved = await updateRubric(rubricsDir, LOCAL_RUBRIC_NAME, serializeLocalRules(next), payload.expectedRevision);
   return sendJson(response, 200, { items: describeLocalRules(parseLocalRules(saved.content)), revision: saved.revision });

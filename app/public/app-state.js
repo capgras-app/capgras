@@ -195,15 +195,16 @@ function canExport() {
   return Boolean(fileState.lastFile) && Boolean(fileState.aiReviewId) && fileState.aiReviewedForFile && !aiRunInProgress() && !exportInProgress;
 }
 
-// 保存を始める。押した時点の写しを取り、sameResult は同じファイル・同じ添削の結果か、
+// 保存を始める。押した時点の写しを取り、sameFile はファイルが替わっていないか、sameResult はさらに同じ添削の結果か、
 // isCurrent はさらに数字の表記も変わっていないか
 function beginExport() {
   exportInProgress = true;
   const snapshot = { name: fileState.lastFile.name, bytes: fileState.lastFileBytes, reviewId: fileState.aiReviewId, digitRule: lastDigitRule,
     fileGeneration, aiRunGeneration };
-  const sameResult = () => snapshot.fileGeneration === fileGeneration && snapshot.aiRunGeneration === aiRunGeneration
+  const sameFile = () => snapshot.fileGeneration === fileGeneration;
+  const sameResult = () => sameFile() && snapshot.aiRunGeneration === aiRunGeneration
     && snapshot.reviewId === fileState.aiReviewId;
-  return { snapshot, sameResult, isCurrent: () => sameResult() && snapshot.digitRule === lastDigitRule };
+  return { snapshot, sameFile, sameResult, isCurrent: () => sameResult() && snapshot.digitRule === lastDigitRule };
 }
 
 function aiResultSavedToWord() {

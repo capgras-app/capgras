@@ -85,6 +85,7 @@ const elements = {
   aiModalAgeAckError: document.querySelector('#ai-modal-age-ack-error'),
   aiModalLifeSwitch: document.querySelector('#ai-modal-life-switch'),
   aiModalLifeState: document.querySelector('#ai-modal-life-state'),
+  aiModalWhat: document.querySelector('#ai-modal-what'),
   aiModalLifeError: document.querySelector('#ai-modal-life-error'),
   aiModalAckRow: document.querySelector('#ai-modal-ack-row'),
   aiModalAck: document.querySelector('#ai-modal-ack'),
@@ -105,8 +106,9 @@ const severity = {
 };
 
 // サーバーから届く文を表示する。文節での折り返し(CSS の auto-phrase)では「令和7年｜2月版」の間で
-// 切れてしまうため、版名だけは途中で改行しないかたまり(.nobr)にする
-const UNBREAKABLE_PHRASE = /(令和\d+年\d+月版)/;
+// 切れてしまうため、版名は途中で改行しないかたまり(.nobr)にする。手順②のエラーの枠に収まらない月日の文も、
+// 読点の後ろで改行するよう、後ろ半分をかたまりにする
+const UNBREAKABLE_PHRASE = /(令和\d+年\d+月版|読み取れない日付があります。)/;
 function setPhraseText(element, message) {
   element.replaceChildren(...String(message).split(UNBREAKABLE_PHRASE).filter(Boolean).map((part) => {
     if (!UNBREAKABLE_PHRASE.test(part)) return document.createTextNode(part);
@@ -218,10 +220,10 @@ function userErrorMessage(error, fallback) {
 }
 
 // サーバーが文を返さなかったとき(想定外の失敗)のファイルの解析の文。サーバーの既定の文(app/server.js)と同じにする
-const ANALYZE_FAILED_MESSAGE = 'ファイルを読み込めませんでした。Wordで開けるか確かめてから、選び直してください。';
+const ANALYZE_FAILED_MESSAGE = 'ファイルを読み込めませんでした。Wordで開けるか確認して、もう一度選択してください。';
 
 // サーバーにつながらないときは、つながらないことと次にすること(nextStep)の2文にする
-const CONNECTION_FAILED_TITLE = `${window.AppName.APP_NAME}とつながりませんでした。`;
+const CONNECTION_FAILED_TITLE = `${window.AppName.APP_NAME}と通信できませんでした。`;
 async function fetchOrConnectionError(url, options, nextStep) {
   try {
     // eslint-disable-next-line no-restricted-syntax -- ここがつながらないときの文を作る包み
@@ -349,11 +351,11 @@ function setExportNote(text, kind = '') {
 
 // 古い形式の Word ファイル(.doc)を選んだときの文。手順①と要件の確認で使う。
 // .doc も Word では開けるので、「Wordファイルではない」とだけ言わず、.docx への直し方を書く
-const OLD_DOC_MESSAGE = '古い形式のWordファイル（.doc）は読み込めません。Wordで開き、.docx の形式で保存し直してから、選び直してください。';
+const OLD_DOC_MESSAGE = '古い形式のWordファイル（.doc）は読み込めません。Wordで開いて .docx の形式で保存し、そのファイルを選択してください。';
 function isOldWordFile(file) {
   return /\.doc$/i.test(String(file?.name || ''));
 }
 
 // 読み込んだあと、保存できるようになるまで出す理由。AI添削の前・実行中・全部失敗したあとで同じ文にする。
 // 読み込む前は出さない(手順②も使えず、最初の画面を1画面に収める高さの決まりを守るため)
-const EXPORT_WAIT_NOTE = 'AI添削のあとに保存できます。';
+const EXPORT_WAIT_NOTE = 'AI添削が終わると保存できます。';

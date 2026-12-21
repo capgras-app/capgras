@@ -7,11 +7,17 @@ elements.exportDownload.addEventListener('click', downloadPendingExport);
 
 // 選んだ保存先に書き込めなかったときの文(docs/画面/構成と部品.md「手順カード」の「保存先に書き込めなかったとき」)。
 // 取っておく Word は app-state.js の pendingExportDownload
-const EXPORT_FAILED_NOTE = 'Wordを保存できませんでした。もう一度お試しください。';
-const WRITE_FAILED_NOTE = '選んだ場所に書き込めませんでした。';
-const EMPTY_FILE_LEFT_NOTE = '空のファイルが残っていれば削除してください。';
-// 保存の途中で別のファイルに替えたあとに失敗したとき。保存し直すには、そのファイルを読み込み直す必要がある
-const EXPORT_RETRY_ELSEWHERE_NOTE = 'そのファイルを読み込み直してから、もう一度保存してください。';
+const EXPORT_FAILED_NOTE = 'Wordに保存できませんでした。もう一度試してください。';
+const WRITE_FAILED_NOTE = '選択した場所に書き込めませんでした。';
+const EMPTY_FILE_LEFT_NOTE = '空のファイルが残っている場合は削除してください。';
+// 保存の途中で別のファイルに替えたあとに失敗したとき。替えるとAI添削の結果も消えるので、読み込みとAI添削からやり直してもらう
+const EXPORT_RETRY_ELSEWHERE_NOTE = 'ファイルをもう一度読み込んで、AI添削からやり直してください。';
+
+// 同じファイルでも、保存中にAI添削をやり直すと、終わるまで保存のボタンを押せない
+function retryNote(sameFile) {
+  if (!sameFile) return EXPORT_RETRY_ELSEWHERE_NOTE;
+  return aiRunInProgress() || !fileState.aiReviewId ? EXPORT_WAIT_NOTE : 'もう一度保存してください。';
+}
 
 function showExportNotice(title, detail) {
   const parts = [Object.assign(document.createElement('strong'), { textContent: title })];
@@ -23,15 +29,15 @@ function showExportNotice(title, detail) {
 // 保存できるか(canExport)と、保存を始めたときの写し(beginExport)は app-state.js
 async function exportCommentedDocx() {
   if (!canExport()) return;
-  const { snapshot, sameResult, isCurrent } = beginExport();
+  const { snapshot, sameFile, sameResult, isCurrent } = beginExport();
   // 保存中に数字の表記だけを変えたとき(やり直しが保存より先に終わると、やり直しは保存の説明を書き換えない)は、
-  // 「生成しています…」を残さず、保存し直しを促す
+  // 「作成しています…」を残さず、保存し直しを促す
   const settleDigitRuleChange = () => { if (sameResult()) setExportNote(DIGIT_RULE_CHANGED_NOTE); };
   // 保存が終わる前に画面の結果が変わったときは、画面の先頭のお知らせで、どのファイルをどうしたか(見出し)と補足を出す
   const notify = (result, detail = '') => showExportNotice(`「${snapshot.name}」${result}`, detail);
   elements.exportNotice.hidden = true;
   elements.exportButton.disabled = true;
-  setExportNote('コメント付きWordを生成しています…');
+  setExportNote('コメント付きWordを作成しています…');
   // 押した時点のスキップを送る。保存中に変えたら、保存後に保存し直しを知らせる
   const sentSkippedKeys = currentSkippedKeys();
   try {
@@ -57,7 +63,7 @@ async function exportCommentedDocx() {
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
       // サーバーの文は日本語なので、そのまま出す
-      throw Object.assign(new Error('export failed'), { userMessage: data.error || 'Wordを作れませんでした。' });
+      throw Object.assign(new Error('export failed'), { userMessage: data.error || 'Wordファイルを作成できませんでした。' });
     }
     const countHeader = (name) => {
       const value = response.headers.get(name);
@@ -85,7 +91,7 @@ async function exportCommentedDocx() {
     if (isCurrent()) setExportNote(message, cancelled ? 'cancel' : 'error');
     else {
       if (error.name === 'AbortError') notify('の保存をキャンセルしました。');
-      else notify('を保存できませんでした。', error.userMessage || EXPORT_RETRY_ELSEWHERE_NOTE);
+      else notify('を保存できませんでした。', error.userMessage || retryNote(sameFile()));
       settleDigitRuleChange();
     }
   } finally {
@@ -104,7 +110,7 @@ function offerDownload(blob, saved, emptyFileMayRemain) {
     saved.settleDigitRuleChange();
     return;
   }
-  setExportNote(`${WRITE_FAILED_NOTE}${emptyNote}ダウンロードで保存できます。`, 'error');
+  setExportNote(`${WRITE_FAILED_NOTE}${emptyNote}「ダウンロードで保存」を押すと保存できます。`, 'error');
   pendingExportDownload = { blob, saved };
   elements.exportDownload.hidden = false;
 }
@@ -136,7 +142,7 @@ function downloadPendingExport() {
 // 保存し終えたときの説明と手順③の完了
 function exportSaved({ isCurrent, notify, settleDigitRuleChange, sentSkippedKeys, findingCount, skippedCount }) {
   if (!isCurrent()) {
-    notify('を保存しました。', '保存したのは、ボタンを押したときの結果です。今の画面の結果とは違います。');
+    notify('を保存しました。', '内容は、保存のボタンを押した時点の結果です。現在画面に表示されている結果とは異なります。');
     settleDigitRuleChange();
     return;
   }
@@ -152,10 +158,10 @@ function exportSaved({ isCurrent, notify, settleDigitRuleChange, sentSkippedKeys
 // 保存したあとの文。入れた指摘の件数だけを出す(まとめたコメントの数は Word の各コメントの1行目で分かり、
 // 元のコメントを置き換えたことは保存の注意で伝える)。1文が手順の列の幅(12pxで約30字)に収まるよう、文を短く分ける
 function savedNote(findingCount, skippedCount) {
-  const skipped = skippedCount > 0 ? `スキップした${skippedCount}件は入れていません。` : '';
+  const skipped = skippedCount > 0 ? `スキップした${skippedCount}件は含まれていません。` : '';
   if (!Number.isInteger(findingCount)) return 'コメント付きWordを保存しました。';
-  if (findingCount === 0) return `入れる指摘がないため、コメントなしで保存しました。${skipped}`;
-  return `指摘${findingCount}件をコメントに保存しました。${skipped}`;
+  if (findingCount === 0) return `コメントに入れる指摘がないため、コメントを付けずに保存しました。${skipped}`;
+  return `指摘${findingCount}件をコメントとして付けたWordファイルを保存しました。${skipped}`;
 }
 
 // メモリ上に確保済みのファイル内容を base64 へ変換する(FileReaderでの再読込はしない)

@@ -1,17 +1,17 @@
 Capgras
 Copyright 2026 The Capgras author
 
-Capgras本体は、Apache License 2.0で提供しています。
-全文はLICENSEにあります。
-下の「厚生労働省の資料」は、Apache License 2.0の対象外です。
+Capgras本体は、Apache License 2.0のもとで提供しています。
+全文は、LICENSE（英語）をご覧ください。
+下記の「厚生労働省の資料」には、Apache License 2.0は適用されません。
 Capgras itself is licensed under the Apache License, Version 2.0 (see LICENSE),
 except for the materials of the Ministry of Health, Labour and Welfare
 of Japan described below.
 
-Capgrasの名前とロゴを使う権利は、
-このライセンスでは与えていません（Apache License 2.0の第6条）。
-改変したものを配るときは、正規版と誤解されないよう、
-改変版であることをはっきり書き、別の名前を使ってください。
+このライセンスは、Capgrasの名前とロゴの使用を
+許諾するものではありません（Apache License 2.0の第6条）。
+改変したものを配布する場合は、正規版と誤解されないよう、
+改変版であることを明記し、別の名前を使用してください。
 The Apache License 2.0 does not grant permission to use the name "Capgras"
 or its logo (Section 6).
 If you distribute a modified version, please state clearly that it is modified
@@ -24,14 +24,14 @@ and give it a different name, so that it is not mistaken for the official versio
   Materials of the Ministry of Health, Labour and Welfare of Japan (MHLW)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-次のものは、どのファイルに入っていても、
-Apache License 2.0の対象外です。
-  - 下の出典の資料から写した文・図
+次のものには、どのファイルに含まれている場合も、
+Apache License 2.0は適用されません。
+  - 下記の出典の資料から転載した文章や図
   - 様式3-1の原本
-  - 厚生労働省のオープンデータから作った医療機関名の一覧
+  - 厚生労働省のオープンデータをもとに作成した医療機関名の一覧
 これらは、厚生労働省の利用規約に従い、
-公共データ利用規約（第1.0版）のもとで使っています。
-Capgrasは、厚生労働省が作ったもの・認めたものではありません。
+公共データ利用規約（第1.0版）のもとで使用しています。
+Capgrasは、厚生労働省が作成・公認したものではありません。
 The following are not covered by the Apache License 2.0, wherever they appear:
   - any text or figures copied from the sources below
   - the original copies of Form 3-1
@@ -42,19 +42,20 @@ MHLW has not created or endorsed this product.
 
 ◇ 主な置き場所 / Main locations
 
-ここにない場所にある、資料から写した文・図も、対象外です。
+この一覧にない場所にある場合も、資料から転載した文章や図には、
+Apache License 2.0は適用されません。
 Not exhaustive: text or figures copied from the sources found elsewhere
 are also excluded.
   - rubrics/01_審査部会の評価基準.md
   - rubrics/02_記述上の配慮.md
   - rubrics/03_提出前チェックリスト.md
-  - rubrics/評価基準の対応.json（中にある、資料から写した文）
-  - rubrics/AI添削の判定項目.json（中にある、資料から写した文）
-  - templates/blank_reiwa7-02.docx（様式3-1の原本。今の掲載）
-  - templates/blank_reiwa7-02_old.docx（様式3-1の原本。前の掲載）
-  - templates/teigi_reiwa7-02.json（様式3-1の定義。欄の名前や関係法規欄の行の文）
+  - rubrics/評価基準の対応.json（ファイル内の、資料から転載した文章）
+  - rubrics/AI添削の判定項目.json（ファイル内の、資料から転載した文章）
+  - templates/blank_reiwa7-02.docx（様式3-1の原本。現在掲載されているもの）
+  - templates/blank_reiwa7-02_old.docx（様式3-1の原本。以前掲載されていたもの）
+  - templates/teigi_reiwa7-02.json（様式3-1の定義。欄の名前や、関係法規欄の行の文章）
   - app/public/source-figures/（別紙1の図）
-  - lib/mask/facility-names.txt（全国の病院・診療所の名の一覧）
+  - lib/mask/facility-names.txt（全国の病院・診療所の名称の一覧）
 
 
 
@@ -65,10 +66,11 @@ are also excluded.
 
 ◇ 評価基準・様式・図 / Rubrics, forms and figures
 
-評価基準・様式の定義・別紙1の図は、次の資料を加工して作成しました。
-Capgrasが、抜粋・図の切り出し・タグと補足の追加・表示の整形をしました。
+評価基準・様式の定義・別紙1の図は、次の資料を加工して作成しています。
+抜粋、図の切り出し、タグと補足の追加、表示の整形は、
+Capgrasが行いました。
 様式3-1の原本（templates/blank_reiwa7-02.docxと
-templates/blank_reiwa7-02_old.docx）は、加工せずに入れています。
+templates/blank_reiwa7-02_old.docx）は、加工せずに収録しています。
 The rubrics, the form definitions and the figures of Attachment 1 were created
 by Capgras by excerpting, cropping, tagging, annotating and formatting
 the following materials.
@@ -102,10 +104,11 @@ templates/blank_reiwa7-02_old.docx) are included without modification.
 ◇ 医療機関名の一覧 / Medical facility names
 
 医療機関名の一覧（lib/mask/facility-names.txt）は、
-次のデータを加工して作成しました。
-Capgrasが、正式名称から法人格などを除き、空白を詰め、
-「総合病院」のような一般の言い方だけの名を除きました。
-データの時点は、ファイルの頭に書いてあります。
+次のデータを加工して作成しています。
+正式名称から法人格などを除いて空白を削除し、
+「総合病院」のような一般的な名称のみのものを除外する加工は、
+Capgrasが行いました。
+データの時点は、ファイルの先頭に記載しています。
 The list of medical facility names (lib/mask/facility-names.txt) was created
 by Capgras from the following data, by removing corporate designations
 from the official names, removing spaces, and excluding generic names
@@ -116,11 +119,12 @@ The date of the data is written at the top of the file.
     （https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html）
 
 
-◇ 最新の版 / Latest versions
+◇ 最新版 / Latest versions
 
 資料は改定されることがあります。
-最新の版は、厚生労働省のウェブサイトで確かめてください。
-指定医の資料は、次の「精神保健指定医」のページにまとまっています。
+最新版は、厚生労働省のウェブサイトでご確認ください。
+精神保健指定医に関する資料は、
+次の「精神保健指定医」のページに掲載されています。
   https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/seishinhokenshiteii.html
 These materials may be revised. Check the MHLW website for the latest versions.
 The materials on designated psychiatrists are listed on the page above.

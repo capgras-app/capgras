@@ -99,7 +99,7 @@ function setFindingSkipped(findings, skip, { label: givenLabel = null } = {}) {
   }
 }
 
-const SKIP_CHANGED_NOTE = 'スキップを変えたので、もう一度保存してください。';
+const SKIP_CHANGED_NOTE = 'スキップの指定を変更したため、もう一度保存してください。';
 
 // いま画面に出ている指摘のうち、スキップしたものの鍵(並びをそろえる)
 function currentSkippedKeys() {
@@ -119,7 +119,7 @@ function makeSkipButton(findings, text = 'スキップ', spoken = `「${findings
   button.setAttribute('aria-describedby', 'skip-explanation');
   button.addEventListener('click', () => setFindingSkipped(findings, true));
   // 押す前に何が起きるかを示す。読み上げは aria-describedby の説明で伝えるので、見える文は読ませない
-  const tip = Object.assign(document.createElement('span'), { className: 'help-tip-text skip-tip', textContent: 'Wordのコメントに入れません' });
+  const tip = Object.assign(document.createElement('span'), { className: 'help-tip-text skip-tip', textContent: 'Wordのコメントに含めません' });
   tip.setAttribute('aria-hidden', 'true');
   wrapper.append(button, tip);
   return wrapper;

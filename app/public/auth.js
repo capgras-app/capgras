@@ -54,9 +54,9 @@
     const mac = /Macintosh/.test(window.navigator?.userAgent || '');
     const from = window.AppName.relaunchFrom({ appName: window.AppName.APP_NAME, mac, channel: window.AppName.CHANNEL });
     const lines = [
-      ['strong', 'この画面は使えません'],
-      ['span', '起動のときに開いた画面ではありません。'],
-      ['span', `${from}、もう一度開いてください。`],
+      ['strong', 'この画面は使用できません'],
+      ['span', '以前の画面や、ブックマークから開いた画面では操作できません。'],
+      ['span', `${from}もう一度開いてください。`],
     ];
     for (const [tag, text] of lines) {
       const line = document.createElement(tag);

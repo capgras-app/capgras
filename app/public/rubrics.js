@@ -45,8 +45,8 @@ const elements = {
 // (「Failed to fetch」など)や想定外の例外の文は、何が起きたかも次にすることも伝わらないため出さない。
 // 起動し直すと前の画面は使えなくなるので、この画面を開き直してもらう
 // つながらないのはほとんどアプリが終了したとき。そのときはヘッダーに灰色の終了の知らせ(presence.js)が出るので、
-// 赤い帯には、何ができなかったか(fallback)・終了していること・次にすること(nextStep)だけを出す
-const CONNECTION_LOST = `${window.AppName.APP_NAME}が終了しています。`;
+// 赤い帯には、何ができなかったか(fallback)・通信できないこと・次にすること(nextStep)だけを出す
+const CONNECTION_LOST = `${window.AppName.APP_NAME}と通信できないため、`;
 
 function userError(message, extra = {}) {
   return Object.assign(new Error(message), { userMessage: message }, extra);
@@ -324,7 +324,7 @@ async function submitLocalRule(event) {
     }, '追加ルールを保存できませんでした。', `起動し直してから、もう一度${editing ? '保存' : '追加'}してください。`);
     applyLocalPayload(payload);
     stopEditing();
-    showFormMessage('done', editing ? 'ルールを保存しました。次回のAI添削から反映されます。' : 'ルールを追加しました。次回のAI添削から反映されます。');
+    showFormMessage('done', '追加ルールを保存しました。次回のAI添削から反映されます。');
   } catch (error) {
     showFormMessage('error', error.userMessage || '追加ルールを保存できませんでした。');
   } finally {
@@ -355,7 +355,7 @@ async function removeLocalRule(item) {
     if (editingIndex !== null) stopEditing();
     else renderLocalList();
     // 削除の結果も、追加・編集と同じ入力欄のすぐ下に出す
-    showFormMessage('done', 'ルールを削除しました。');
+    showFormMessage('done', '追加ルールを削除しました。');
     focusTarget = makeUndoButton(item);
     elements.localMessage.append(focusTarget);
   } catch (error) {
@@ -389,7 +389,7 @@ async function restoreLocalRule(item) {
     }, '追加ルールを元に戻せませんでした。', '起動し直してから、もう一度追加してください。');
     applyLocalPayload(payload);
     renderLocalList();
-    showFormMessage('done', 'ルールを元に戻しました。');
+    showFormMessage('done', '追加ルールを元に戻しました。');
   } catch (error) {
     showFormMessage('error', error.userMessage || '追加ルールを元に戻せませんでした。', { markInput: false });
   } finally {
