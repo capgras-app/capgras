@@ -573,6 +573,7 @@ function createServer(options = {}) {
   let shutdownPromise;
   const presence = createPresence({
     delayMs: options.presenceDelayMs,
+    onConnected: () => options.onScreenConnected?.(),
     onEmpty: () => {
       if (options.autoShutdown === true) {
         server.shutdown().then(() => options.onAutoShutdown?.(), (error) => server.emit('error', error));

@@ -689,9 +689,12 @@ function serverErrorInfo(serverMessage) {
   return { summary: summary || 'AI添削ができませんでした。', action: action.length > 1 ? action : action[0] || '' };
 }
 
-// アプリ本体の窓の呼び名は、Mac ではターミナル
+// アプリ本体の窓の呼び名は、Mac ではターミナル。Store 版は使っている間コンソールを残さないので(lib/launch/background.js)、
+// 窓を確かめる案内にせず、終了の知らせ(presence.js)と同じ、開き直す案内にする
 function consoleOpenText() {
   const mac = /Macintosh/.test(window.navigator?.userAgent || '');
+  const { APP_NAME, CHANNEL, relaunchFrom } = window.AppName;
+  if (CHANNEL === 'store') return `${relaunchFrom({ appName: APP_NAME, mac, channel: CHANNEL })}もう一度開いてください。`;
   return `${mac ? 'ターミナル' : 'コンソール画面'}が開いているか確認してください。`;
 }
 

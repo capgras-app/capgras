@@ -347,9 +347,7 @@ function createFailureHandler({ report = reportError, close = closeAfterKey, tim
   };
 }
 
-// 起動の本体。node で直接このファイルを開いたとき(ショートカット・CMD・.command)のほか、Microsoft Store 版の入口
-// (パッケージの定義が node.exe に -e で渡す1行。lib/distribution/store.js の STORE_ENTRY_SCRIPT)がこれを呼ぶ。
-// Store 版のアプリは今いるフォルダーが本体フォルダーになるとは限らないので、ファイルの場所で開けない。
+// 起動の本体。node で直接このファイルを開いたとき(ショートカット・CMD・.command)に動く。
 let running = false;
 function run() {
   if (running) return;
@@ -363,5 +361,87 @@ function run() {
   else main(undefined, { onStarted: failure.onStarted }).catch((error) => failure.fail(error));
 }
 
-if (require.main === module) run();
-module.exports = { closeAfterKey, createFailureHandler, main, reportError, run, withNodeOnPath };
+// Microsoft Store 版の入口(パッケージの定義が node.exe に -e で渡す1行。lib/distribution/store.js の STORE_ENTRY_SCRIPT)が呼ぶ。
+// Store 版のアプリは今いるフォルダーが本体フォルダーになるとは限らないので、ファイルの場所で開けない。
+// このプロセスはコンソールの案内だけを受け持ち、アプリは窓のないプロセスで動かす(lib/launch/background.js)。
+// 画面がつながったら終わり、コンソールの窓も閉じる。窓のないプロセスを起こせなければ、このプロセスで動かす。
+function runStore(dependencies = {}) {
+  // 表示の部品が読めないほど壊れているときは、分けずに、いつもの起動の失敗として知らせる
+  if (loadError) { run(); return; }
+  process.title = appName();
+  ui.init();
+  ui.header();
+  const fail = (error) => {
+    (dependencies.reportError || reportError)(error);
+    (dependencies.closeAfterKey || closeAfterKey)();
+  };
+  // このプロセスで起きた思わぬ例外でも、理由を出す前に窓が閉じないように
+  process.on('uncaughtException', fail);
+  const runHere = () => {
+    process.removeListener('uncaughtException', fail);
+    (dependencies.run || run)();
+  };
+  let runFront;
+  // 部品が読めないほど壊れているときも、分けずに動かしてみる(ほかも壊れていれば、起動の失敗として理由が出る)
+  try { runFront = dependencies.runFront || require('../lib/launch/background').runFront; } catch { runHere(); return; }
+  runFront({
+    script: __filename,
+    writeLine: (text, color) => ui.line(text, color),
+    openBrowser: (url) => require('../lib/launch/node-launch').openBrowser(url),
+    onConnected: () => (dependencies.exit || process.exit)(0),
+    onFailed: (failure) => {
+      // 理由を言わずに終わったときは、開き直す案内だけを出す
+      const { relaunchFrom } = require('../lib/shared/app-name');
+      const message = failure?.message || `${relaunchFrom({ appName: appName(), mac: false, channel: 'store' })}\nもう一度開いてください。`;
+      fail({ message, reportTitle: failure?.title, reportHint: failure?.hint });
+    },
+    onSpawnError: runHere,
+  });
+}
+
+// 窓のないプロセスの側。案内・画面を開くこと・失敗の知らせを、コンソールのあるプロセス(runStore)に頼む。
+function runBackground(dependencies = {}) {
+  const exit = dependencies.exit || process.exit;
+  const link = dependencies.link || process;
+  // 知らせる相手がいないのに動くと、失敗しても誰にも見えないので、runStore から起こされたときだけ動く
+  if (!link.connected) { exit(REPORTED_EXIT_CODE); return; }
+  process.title = appName();
+  /** @type {{ stop: () => Promise<void> } | null} */
+  let started = null;
+  // サーバーを止めたあと、窓の絵の係(lib/launch/window-icon.js)が Edge の絵に戻し終えるのを待って終わる
+  // (すぐに終わると係も強制で終わり、消えた絵が窓に残る)。ほかに残るものがあっても、見えないまま動き続けないよう時間で終わる
+  const finish = (code) => {
+    if (!started) { exit(code); return; }
+    process.exitCode = code;
+    setTimeout(() => exit(code), STOP_TIMEOUT_MS).unref();
+  };
+  const front = require('../lib/launch/background').connectToFront({
+    link,
+    onLost: () => {
+      if (!started) { finish(0); return; }
+      // 止める処理が終わらなくても先へ進む
+      const timer = setTimeout(() => finish(0), STOP_TIMEOUT_MS);
+      started.stop().catch(() => {}).then(() => { clearTimeout(timer); finish(0); });
+    },
+  });
+  let reported = Promise.resolve();
+  const failure = createFailureHandler({
+    report: (error) => { reported = front.fail(error); },
+    close: () => { reported.then(() => finish(REPORTED_EXIT_CODE)); },
+  });
+  process.on('uncaughtException', (error) => { failure.fail(error, { exit: true }); });
+  if (loadError) { failure.fail(loadError); return; }
+  const launch = dependencies.launch || ((options) => require('../lib/launch/node-launch').launch(options));
+  main([], {
+    ...dependencies.main,
+    launch: (options) => launch({ ...options, ...front.launchOptions }),
+    onStarted: (running) => { started = running; failure.onStarted(running); },
+  }).catch((error) => failure.fail(error));
+}
+
+// 引数の名前は lib/launch/background.js の BACKGROUND_ARG と同じ
+if (require.main === module) {
+  if (process.argv[2] === '--background') runBackground();
+  else run();
+}
+module.exports = { closeAfterKey, createFailureHandler, main, reportError, run, runBackground, runStore, withNodeOnPath };

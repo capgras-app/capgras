@@ -59,6 +59,7 @@
   "lib/ai/aischema.js",
   "lib/ai/aivalidate.js",
   "lib/launch/apphome.js",
+  "lib/launch/background.js",
   "lib/application-set/application-forms.js",
   "lib/application-set/application-set.js",
   "lib/launch/clipath.js",
