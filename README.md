@@ -50,18 +50,18 @@
 - Microsoft Word<br>保存した`〜_添削済.docx`を開くために必要です。
 - ChatGPTの**有料プラン**（Plusなど）のアカウント<br>AI添削を使う場合のみ必要です。無料プランは、OpenAIの規定により利用できません。<br>画面の「Continue with ChatGPT」を押し、ブラウザーでログインしてください。添削には、ご自身のプランの利用枠を使います。<br>Capgrasが料金を請求することはありません。
 
-Node.jsなど、動作に必要なものは配布用のZIPに含まれています。
+Node.jsなど、動作に必要なものはCapgrasに含まれています。
 
 ## インストールと使い方
 
-配布用のZIPは、[ダウンロードのページ](https://app.capgras.workers.dev/)から入手してください。<br>ZIPを展開し、中にある`使い方.txt`の手順に沿ってインストールします。<br>詳しい手順や、うまくいかないときの対処法は、[はじめかた](https://app.capgras.workers.dev/install.html)のページをご覧ください。
+Windows版は[Microsoft Store](https://apps.microsoft.com/detail/9NBZ52JR04VT?hl=ja-JP&gl=JP)から、Mac版は[ダウンロードのページ](https://capgras-app.com/)から入手できます。<br>Microsoft Store版をインストールできない場合は、[ZIP版](https://capgras-app.com/zip.html)をお使いください。<br>詳しい手順や、うまくいかないときの対処法は、[はじめかた](https://capgras-app.com/install.html)のページをご覧ください。
 
 | | 配布用のZIP | 使い方 |
 |---|---|---|
-| Windows | `Capgras-<バージョン>.zip` | [使い方.txt](使い方.txt) |
+| Windows（ZIP版） | `Capgras-<バージョン>.zip` | [使い方.txt](使い方.txt) |
 | Mac | `Capgras-<バージョン>-mac.zip` | [使い方_Mac.txt](使い方_Mac.txt)<br>ZIPの中では`使い方.txt`という名前です。 |
 
-**正規の配布元は、このリポジトリと上記のダウンロードのページのみです。**<br>ほかの場所で配布されている同名のファイルは、改変されているおそれがあります。
+**正規の配布元は、Microsoft Store、このリポジトリ、上記のダウンロードのページのみです。**<br>ほかの場所で配布されている同名のファイルは、改変されているおそれがあります。
 
 ## 基準の版
 
@@ -129,6 +129,6 @@ Node.jsなど、動作に必要なものは配布用のZIPに含まれていま�
 
 ## English summary
 
-Capgras is a local desktop tool (Windows 11 / macOS 15+) that reviews a Japanese *Designated Psychiatrist (精神保健指定医)* case report written in the official Word template, and returns its findings as Word comments. Rule-based checks run entirely on your PC. The optional AI review sends a masked copy of the report to OpenAI using the user's own paid ChatGPT plan (Sign in with ChatGPT; the free plan is not supported), and is not available for cases in which the patient was under 13 during the care period; masking is not perfect, so users must review the outgoing text and follow their institution's rules on patient data. It does not write reports for you, does not guarantee passing the examination, is not a medical device, and is not endorsed by the Ministry of Health, Labour and Welfare or OpenAI. The UI and documents are in Japanese. Downloads: <https://app.capgras.workers.dev/>
+Capgras is a local desktop tool (Windows 11 / macOS 15+) that reviews a Japanese *Designated Psychiatrist (精神保健指定医)* case report written in the official Word template, and returns its findings as Word comments. Rule-based checks run entirely on your PC. The optional AI review sends a masked copy of the report to OpenAI using the user's own paid ChatGPT plan (Sign in with ChatGPT; the free plan is not supported), and is not available for cases in which the patient was under 13 during the care period; masking is not perfect, so users must review the outgoing text and follow their institution's rules on patient data. It does not write reports for you, does not guarantee passing the examination, is not a medical device, and is not endorsed by the Ministry of Health, Labour and Welfare or OpenAI. The UI and documents are in Japanese. Downloads: <https://capgras-app.com/>
 
 Capgras itself is licensed under the Apache License 2.0, except for the MHLW materials: text and figures copied from MHLW documents, the original copies of Form 3-1, and the list of medical facility names derived from MHLW open data (see [NOTICE](NOTICE)). The name "Capgras" and its logo are not licensed; please rename modified versions. Pull requests and issues are not accepted; see [SECURITY.md](SECURITY.md) for security reports.
